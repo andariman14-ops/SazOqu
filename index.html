@@ -20,10 +20,7 @@
   <style>
     :root {
       --bg-main: #090b10;
-      --bg-panel: #121620;
-      --bg-card: #181d2a;
       --border-soft: rgba(255, 255, 255, 0.08);
-      --accent-gold: #e5b869;
     }
     body {
       font-family: 'Inter', sans-serif;
@@ -50,9 +47,6 @@
       background: rgba(255, 255, 255, 0.14);
       border-radius: 9999px;
     }
-    .custom-scroll::-webkit-scrollbar-thumb:hover {
-      background: rgba(255, 255, 255, 0.25);
-    }
     input[type="range"] {
       accent-color: #e5b869;
     }
@@ -77,29 +71,37 @@
 
   <!-- Top Navigation -->
   <header class="sticky top-0 z-30 glass-panel border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400/20 to-indigo-500/20 border border-amber-400/30 flex items-center justify-center shrink-0">
           <i data-lucide="audio-waveform" class="w-5 h-5 text-amber-300"></i>
         </div>
         <div class="truncate">
           <h1 class="text-base font-bold tracking-tight text-white leading-tight">SazOqu</h1>
-          <p class="text-[11px] text-slate-400 truncate">Мәнерлеп оқу және аудиовизуализация</p>
+          <p class="text-[11px] text-slate-400 truncate">Мәнерлеп оқу студиясы</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <select id="geminiQuickVoice" aria-label="Дауыс тембрі" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/15 text-amber-200 focus:outline-none focus:border-amber-400/60 transition cursor-pointer">
-          <option value="Charon" class="bg-slate-900 text-white">Charon (Ер)</option>
-          <option value="Puck" class="bg-slate-900 text-white">Puck (Жігерлі)</option>
-          <option value="Sulafat" class="bg-slate-900 text-white">Sulafat (Әйел)</option>
-          <option value="Kore" class="bg-slate-900 text-white">Kore (Айқын)</option>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <select id="geminiQuickVoice" aria-label="Дауыс таңдау" class="px-2 py-1.5 rounded-lg text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/15 text-amber-200 focus:outline-none focus:border-amber-400/60 transition cursor-pointer max-w-[140px] sm:max-w-none">
+          <optgroup label="Ер дауыстары" class="bg-slate-900 text-slate-300">
+            <option value="Charon" class="bg-slate-900 text-white">Charon (Қоңыр ер)</option>
+            <option value="Fenrir" class="bg-slate-900 text-white">Fenrir (Драмалық ер)</option>
+            <option value="Puck" class="bg-slate-900 text-white">Puck (Жігерлі ер)</option>
+          </optgroup>
+          <optgroup label="Әйел дауыстары" class="bg-slate-900 text-slate-300">
+            <option value="Sulafat" class="bg-slate-900 text-white">Sulafat (Нәзік әйел)</option>
+            <option value="Kore" class="bg-slate-900 text-white">Kore (Айқын әйел)</option>
+            <option value="Aoede" class="bg-slate-900 text-white">Aoede (Сырлы әйел)</option>
+          </optgroup>
         </select>
-        <button id="btnDownloadAudio" type="button" title="Аудионы жүктеп алу" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-400/15 hover:bg-emerald-400/25 border border-emerald-400/30 text-emerald-200 transition">
+
+        <button id="btnDownloadAudio" type="button" title="Аудионы жүктеп алу" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-400/15 hover:bg-emerald-400/25 border border-emerald-400/30 text-emerald-200 transition">
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
           <span id="downloadAudioLabel" class="hidden sm:inline">Аудио жүктеу</span>
         </button>
-        <button id="btnRecordVideo" type="button" title="Бейне жазу" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/30 text-amber-200 transition">
+
+        <button id="btnRecordVideo" type="button" title="Бейне жазу" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/30 text-amber-200 transition">
           <i data-lucide="video" class="w-3.5 h-3.5"></i>
           <span id="recordBtnLabel" class="hidden sm:inline">Бейне жазу</span>
         </button>
@@ -126,17 +128,8 @@
         </button>
       </div>
 
-      <!-- Tab 1: Text & PDF Input -->
+      <!-- Tab 1: Text & PDF Input (clean, no preset poems!) -->
       <div id="panelText" class="glass-panel rounded-2xl p-4 flex flex-col gap-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-semibold text-slate-300">Дайын үлгілер:</span>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" data-preset="abai" class="preset-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition">Абай: Көзімнің қарасы</button>
-            <button type="button" data-preset="magzhan" class="preset-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition">Мағжан: Жастарға</button>
-            <button type="button" data-preset="dala" class="preset-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition">Түнгі дала (проза)</button>
-          </div>
-        </div>
-
         <!-- File Upload Dropzone -->
         <label for="fileInput" class="cursor-pointer rounded-xl border border-dashed border-white/15 hover:border-amber-400/50 bg-white/[0.02] hover:bg-amber-400/[0.04] p-3 flex items-center justify-between gap-3 transition">
           <div class="flex items-center gap-2.5 min-w-0">
@@ -145,7 +138,7 @@
             </div>
             <div class="min-w-0">
               <p class="text-xs font-medium text-slate-200 truncate">PDF немесе TXT жүктеу</p>
-              <p id="fileStatusText" class="text-[11px] text-slate-400 truncate">Қазақша кириллица толық қолдау табады</p>
+              <p id="fileStatusText" class="text-[11px] text-slate-400 truncate">Қазақша мәтін автоматты түрде бөлінеді</p>
             </div>
           </div>
           <span class="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-medium text-slate-200 shrink-0">Таңдау</span>
@@ -154,22 +147,25 @@
 
         <!-- Title Input -->
         <div>
-          <label for="workTitleInput" class="block text-[11px] font-medium text-slate-400 mb-1">Шығарма атауы және авторы</label>
-          <input id="workTitleInput" type="text" placeholder="Мысалы: Абай Құнанбайұлы, Көзімнің қарасы" class="w-full rounded-xl bg-black/30 border border-white/10 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400/50" />
+          <label for="workTitleInput" class="block text-[11px] font-medium text-slate-400 mb-1">Шығарма атауы (файл осы атпен сақталады)</label>
+          <input id="workTitleInput" type="text" placeholder="Мысалы: Алматы арман қала" class="w-full rounded-xl bg-black/30 border border-white/10 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400/50" />
         </div>
 
         <!-- Textarea -->
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label for="kazakhTextInput" class="text-[11px] font-medium text-slate-400">Қазақша мәтін (шумақтарды бос жолмен бөліңіз)</label>
-            <span id="charCountLabel" class="text-[11px] text-slate-500">0 таңба</span>
+            <label for="kazakhTextInput" class="text-[11px] font-medium text-slate-400">Қазақша мәтін (эмоциялар өзі автоматты қойылады)</label>
+            <div class="flex items-center gap-2">
+              <span id="charCountLabel" class="text-[11px] text-slate-500">0 таңба</span>
+              <button id="btnClearText" type="button" class="text-[11px] text-slate-400 hover:text-rose-300 transition">Тазалау</button>
+            </div>
           </div>
-          <textarea id="kazakhTextInput" rows="10" class="w-full rounded-xl bg-black/30 border border-white/10 p-3 text-sm leading-relaxed text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400/50 custom-scroll resize-y" placeholder="Өлең немесе кітап үзіндісін осында қойыңыз..."></textarea>
+          <textarea id="kazakhTextInput" rows="11" class="w-full rounded-xl bg-black/30 border border-white/10 p-3 text-sm leading-relaxed text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400/50 custom-scroll resize-y" placeholder="Өз өлеңіңізді немесе кітап үзіндісін осында қойыңыз..."></textarea>
         </div>
 
-        <button id="btnAnalyzeText" type="button" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-slate-950 font-semibold text-xs flex items-center justify-center gap-2 transition shadow-lg shadow-amber-500/15">
-          <i data-lucide="wand-sparkles" class="w-4 h-4"></i>
-          Эмоцияны талдап, партитура құру
+        <button id="btnOpenDirector" type="button" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-slate-950 font-semibold text-xs flex items-center justify-center gap-2 transition shadow-lg shadow-amber-500/15">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          Шумақтар эмоциясын көру және түзету
         </button>
       </div>
 
@@ -178,16 +174,12 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="text-xs font-semibold text-white">Шумақтар партитурасы</h2>
-            <p class="text-[11px] text-slate-400">Әр бөліктің эмоциясын, қарқынын және паузасын түзетуге болады</p>
+            <p class="text-[11px] text-slate-400">Мәтін салғанда эмоциялар автоматты қойылады, қаласаңыз қолмен түзетіңіз</p>
           </div>
-          <button id="btnReanalyze" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-slate-200 flex items-center gap-1 shrink-0 transition">
-            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-            Жаңарту
-          </button>
         </div>
 
         <div id="stanzaList" class="flex flex-col gap-2.5 max-h-[460px] overflow-y-auto custom-scroll pr-1">
-          <!-- Populated dynamically -->
+          <!-- Populated automatically -->
         </div>
       </div>
 
@@ -220,17 +212,17 @@
           <div class="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
             <div id="stageMoodBadge" class="px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/15 text-[11px] font-medium text-amber-200 flex items-center gap-1.5">
               <span id="stageMoodDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-              <span id="stageMoodLabel">Сағыныш</span>
+              <span id="stageMoodLabel">Дайын</span>
             </div>
             <div id="stageProgressText" class="px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/10 text-[11px] text-slate-300">
-              1 / 1
+              0 / 0
             </div>
           </div>
 
-          <!-- Active Speech Engine Pill -->
+          <!-- Active Engine Pill -->
           <div class="absolute bottom-3 right-3 pointer-events-none">
             <span id="engineBadge" class="px-2 py-0.5 rounded-md bg-black/50 backdrop-blur-md border border-white/10 text-[10px] text-slate-400">
-              Демо оқу + Эмбиент
+              Gemini 3.8 TTS (Charon)
             </span>
           </div>
         </div>
@@ -254,7 +246,7 @@
               <i data-lucide="skip-back" class="w-4 h-4"></i>
             </button>
             <button id="btnPlayPause" type="button" class="h-10 px-5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-xs flex items-center gap-2 transition shadow-lg shadow-amber-500/20">
-              <i id="playPauseIcon" data-lucide="play" class="w-4 h-4"></i>
+              <i data-lucide="play" class="w-4 h-4"></i>
               <span id="playPauseLabel">Мәнерлеп оқу</span>
             </button>
             <button id="btnStop" type="button" title="Тоқтату" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-200 transition">
@@ -265,23 +257,23 @@
             </button>
           </div>
 
-          <div class="flex flex-wrap items-center gap-4">
-            <!-- Voice Toggle -->
-            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
-              <input id="toggleVoice" type="checkbox" checked class="rounded border-white/20 bg-black/40 text-amber-400 focus:ring-0" />
-              <span>Дауыс</span>
-            </label>
-            <label class="flex items-center gap-1.5 text-xs text-amber-200/90 cursor-pointer select-none" title="Бүкіл өлеңді 1 ғана API сұранысымен оқып, тегін лимитті үнемдейді">
-              <input id="toggleEcoBatch" type="checkbox" checked class="rounded border-white/20 bg-black/40 text-amber-400 focus:ring-0" />
-              <span>1 сұраныс (үнем)</span>
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="flex items-center gap-1.5 text-xs text-emerald-300/95 cursor-pointer select-none" title="Аудионы жүктегенде астына ақырын фондық әуен қосып сақтайды">
+              <input id="toggleMixAmbient" type="checkbox" checked class="rounded border-white/20 bg-black/40 text-emerald-400 focus:ring-0" />
+              <span>Фон әуенімен жүктеу</span>
             </label>
 
-            <!-- Ambient Music Volume -->
-            <div class="flex items-center gap-2">
-              <button id="btnToggleAmbient" type="button" class="text-slate-300 hover:text-amber-300 transition" title="Фондық әуен">
-                <i id="ambientIcon" data-lucide="music" class="w-4 h-4"></i>
+            <label class="flex items-center gap-1.5 text-xs text-amber-200/90 cursor-pointer select-none" title="Бүкіл өлеңді 1 сұраныспен оқып, тегін лимитті үнемдейді">
+              <input id="toggleEcoBatch" type="checkbox" checked class="rounded border-white/20 bg-black/40 text-amber-400 focus:ring-0" />
+              <span>1 сұраныс</span>
+            </label>
+
+            <!-- Ambient Volume -->
+            <div class="flex items-center gap-1.5">
+              <button id="btnToggleAmbient" type="button" class="text-slate-300 hover:text-amber-300 transition" title="Фондық әуен деңгейі">
+                <i data-lucide="music" class="w-4 h-4"></i>
               </button>
-              <input id="ambientVolumeSlider" type="range" min="0" max="100" value="45" class="w-20 h-1.5 cursor-pointer" />
+              <input id="ambientVolumeSlider" type="range" min="0" max="100" value="40" class="w-16 h-1.5 cursor-pointer" />
             </div>
           </div>
         </div>
@@ -296,7 +288,7 @@
             <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Терең ой</span>
             <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-400"></span>Қуаныш</span>
           </div>
-          <span id="voiceInfoHint" class="text-slate-500">Браузер дауысы дайын</span>
+          <span class="text-slate-500">Google AI Gemini 3.8 TTS</span>
         </div>
       </div>
 
@@ -310,206 +302,126 @@
     (function () {
       'use strict';
 
-      // Configure PDF.js worker
       if (window.pdfjsLib) {
         window.pdfjsLib.GlobalWorkerOptions.workerSrc =
           'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
       }
 
-      // Emotion Profiles (Kazakh expressive reading)
       const EMOTIONS = {
         sagynysh: {
           id: 'sagynysh',
           name: 'Сағыныш',
           delivery: 'Баяу әрі мұңды',
-          elevenTag: '[sadly, slowly, deeply emotional]',
-          geminiStyle: 'Read in pure native Kazakh with no foreign accent, slowly, softly, and with deep poetic longing and melancholy.',
           primary: '#818cf8',
           secondary: '#c084fc',
           bgTop: '#0f1024',
           bgBottom: '#1c1330',
           defaultRate: 0.84,
-          defaultPitch: 0.92,
-          defaultPause: 1.2,
-          scale: [220.0, 261.63, 293.66, 329.63, 392.0], // A minor pentatonic
-          keywords: ['жарасы', 'мұң', 'сағын', 'жылап', 'қайғы', 'жалғыз', 'күз', 'ауыр', 'өкініш', 'көз жас', 'қараңғы', 'аңсап']
+          defaultPause: 1.3,
+          scale: [220.0, 261.63, 293.66, 329.63, 392.0],
+          padRoot: 110.0,
+          keywords: ['жарасы', 'мұң', 'сағын', 'жылап', 'қайғы', 'жалғыз', 'күз', 'ауыр', 'өкініш', 'көз жас', 'мола', 'қара тас', 'топырақ', 'өзіңсіз', 'жоқсың', 'аңсап', 'мама', 'анам']
         },
         zhiger: {
           id: 'zhiger',
           name: 'Жігер',
           delivery: 'Екпінмен, асқақ',
-          elevenTag: '[passionate, powerful, inspiring]',
-          geminiStyle: 'Read in pure native Kazakh with no foreign accent, with strong, passionate, inspiring orator energy and clear emphasis.',
           primary: '#fbbf24',
           secondary: '#f97316',
           bgTop: '#1f1209',
           bgBottom: '#2d1410',
           defaultRate: 1.04,
-          defaultPitch: 1.06,
           defaultPause: 0.8,
-          scale: [293.66, 329.63, 392.0, 440.0, 523.25], // D energetic modal
-          keywords: ['сенемін', 'жолбарыс', 'арыстан', 'қыран', 'от', 'жігер', 'күш', 'алға', 'қанат', 'дауыл', 'батыр', 'жеңіс', 'айбар']
+          scale: [293.66, 329.63, 392.0, 440.0, 523.25],
+          padRoot: 146.83,
+          keywords: ['сенемін', 'жолбарыс', 'арыстан', 'қыран', 'от', 'жігер', 'күш', 'алға', 'қанат', 'дауыл', 'батыр', 'жеңіс', 'айбар', 'асқақ']
         },
         naziktik: {
           id: 'naziktik',
           name: 'Нәзіктік',
           delivery: 'Жылы, жұмсақ',
-          elevenTag: '[softly, warmly, tenderly]',
-          geminiStyle: 'Read in pure native Kazakh with no foreign accent, warmly, gently, and tenderly like lyrical love poetry.',
           primary: '#fb7185',
           secondary: '#f59e0b',
           bgTop: '#1f0f1a',
           bgBottom: '#281520',
           defaultRate: 0.88,
-          defaultPitch: 1.02,
           defaultPause: 1.1,
-          scale: [261.63, 293.66, 329.63, 392.0, 440.0], // C major pentatonic
-          keywords: ['көзімнің', 'қарасы', 'ғашық', 'махаббат', 'сүйем', 'нәзік', 'жүрек', 'гүл', 'ерке', 'күлімдеп', 'сұлу', 'жаным']
+          scale: [261.63, 293.66, 329.63, 392.0, 440.0],
+          padRoot: 130.81,
+          keywords: ['ғашық', 'махаббат', 'сүйем', 'нәзік', 'жүрек', 'гүл', 'ерке', 'күлімдеп', 'сұлу', 'жаным', 'мейірім', 'анадай', 'құшақ']
         },
         sybyr: {
           id: 'sybyr',
           name: 'Сыбыр',
           delivery: 'Сыбырлап, тыныш',
-          elevenTag: '[whispers, quietly]',
-          geminiStyle: 'Read in pure native Kazakh with no foreign accent, in a quiet, intimate, hushed whisper with calm poetic pauses.',
           primary: '#2dd4bf',
           secondary: '#38bdf8',
           bgTop: '#07181d',
           bgBottom: '#0b2229',
           defaultRate: 0.78,
-          defaultPitch: 0.88,
           defaultPause: 1.5,
-          scale: [196.0, 220.0, 261.63, 293.66, 329.63], // Low airy G pentatonic
-          keywords: ['түн', 'тыныш', 'сыбыр', 'жел', 'жұлдыз', 'ұйқы', 'үнсіз', 'көлеңке', 'түс', 'самал', 'тыныс']
+          scale: [196.0, 220.0, 261.63, 293.66, 329.63],
+          padRoot: 98.0,
+          keywords: ['түн', 'тыныш', 'сыбыр', 'жел', 'жұлдыз', 'ұйқы', 'үнсіз', 'көлеңке', 'түс', 'самал', 'тыныс', 'шарша']
         },
         teren_oi: {
           id: 'teren_oi',
           name: 'Терең ой',
           delivery: 'Салмақты, байыпты',
-          elevenTag: '[calmly, thoughtfully, deep voice]',
-          geminiStyle: 'Read in pure native Kazakh with no foreign accent, calmly, deeply, and thoughtfully with philosophical weight.',
           primary: '#34d399',
           secondary: '#60a5fa',
           bgTop: '#091917',
           bgBottom: '#10222b',
           defaultRate: 0.90,
-          defaultPitch: 0.95,
           defaultPause: 1.2,
-          scale: [246.94, 293.66, 329.63, 369.99, 440.0], // B minor pentatonic
-          keywords: ['дана', 'өмір', 'уақыт', 'ой', 'ақыл', 'дүние', 'тағдыр', 'адам', 'сана', 'дала', 'тарих', 'мәңгі']
+          scale: [246.94, 293.66, 329.63, 369.99, 440.0],
+          padRoot: 123.47,
+          keywords: ['дана', 'өмір', 'уақыт', 'ой', 'ақыл', 'дүние', 'тағдыр', 'адам', 'сана', 'дала', 'тарих', 'мәңгі', 'қала']
         },
         quanysh: {
           id: 'quanysh',
           name: 'Қуаныш',
           delivery: 'Жарқын, шабытты',
-          elevenTag: '[happily, warmly, enthusiastic]',
-          geminiStyle: 'Read in pure native Kazakh with no foreign accent, brightly, warmly, and joyfully with uplifting rhythm.',
           primary: '#38bdf8',
           secondary: '#fde047',
           bgTop: '#0b1929',
           bgBottom: '#132a3e',
           defaultRate: 1.0,
-          defaultPitch: 1.08,
           defaultPause: 0.9,
-          scale: [329.63, 392.0, 440.0, 493.88, 587.33], // Bright pentatonic
-          keywords: ['таң', 'күн', 'нұр', 'шапақ', 'қуаныш', 'бақыт', 'көктем', 'шаттық', 'ән', 'күлкі', 'жарық', 'арман']
+          scale: [329.63, 392.0, 440.0, 493.88, 587.33],
+          padRoot: 164.81,
+          keywords: ['таң', 'күн', 'нұр', 'шапақ', 'қуаныш', 'бақыт', 'көктем', 'шаттық', 'ән', 'күлкі', 'жарық', 'арман', 'той']
         }
       };
 
-      const PRESETS = {
-        abai: {
-          title: 'Абай Құнанбайұлы, Көзімнің қарасы',
-          text: `Көзімнің қарасы,
-Көңілімнің санасы.
-Бітпейді іштегі,
-Ғашықтық жарасы.
-
-Қазақтың данасы,
-Жасы үлкен ағасы.
-Бар демес сендей бір,
-Адамның баласы.
-
-Жылайын, жырлайын,
-Ағызып көз майын.
-Айтуға келгенде,
-Қалқама сөз дайын.`
-        },
-        magzhan: {
-          title: 'Мағжан Жұмабаев, Мен жастарға сенемін',
-          text: `Арыстандай айбатты,
-Жолбарыстай қайратты,
-Қырандай күшті қанатты,
-Мен жастарға сенемін!
-
-Көздерінде от ойнар,
-Сөздерінде жалын бар,
-Жаннан қымбат оларға ар,
-Мен жастарға сенемін!
-
-Тау суындай гүрілдер,
-Айбынды алаш елім дер,
-Алтын Арқа жерім дер,
-Мен жастарға сенемін!`
-        },
-        dala: {
-          title: 'Түнгі дала тынысы (шағын проза)',
-          text: `Түн ортасы. Кең дала үнсіз тыныстап жатыр, тек баяу соққан самал жусан иісін алысқа алып кетеді...
-
-Аспандағы жұлдыздар сонау балалық шақты еске салып, жүректің түкпіріндегі ескі сағынышты оятады.
-
-Бірақ таң атар шақта көкжиектен алтын нұр төгіліп, жаңа күннің жігері мен үміті қайта оянады!`
-        }
-      };
-
-      // App State
       const state = {
-        title: PRESETS.abai.title,
-        rawText: PRESETS.abai.text,
+        title: '',
+        rawText: '',
         stanzas: [],
         activeIndex: 0,
         isPlaying: false,
-        visMode: 'wave', // wave | ring | bars
+        visMode: 'wave',
         aspectRatio: '16:9',
-        voiceEnabled: true,
         ecoBatch: true,
+        mixAmbientOnDownload: true,
         ambientEnabled: true,
-        ambientVolume: 0.45,
-        stanzaProgress: 0, // 0..1 within current stanza
-        provider: 'gemini', // gemini | elevenlabs
-        geminiKey: '',
+        ambientVolume: 0.40,
+        stanzaProgress: 0,
         geminiVoice: 'Charon',
-        geminiModel: 'gemini-3.8-flash-tts',
-        apiKey: '',
-        voiceId: 'nPczCjzI2devNBz1zQrb',
-        modelId: 'eleven_v4_turbo',
         isRecording: false
       };
 
-      // Load saved API key safely
       try {
-        const savedProv = localStorage.getItem('sazoqu_provider');
-        const savedGeminiKey = localStorage.getItem('sazoqu_gemini_key');
-        const savedGeminiVoice = localStorage.getItem('sazoqu_gemini_voice');
-        const savedGeminiModel = localStorage.getItem('sazoqu_gemini_model');
-        const savedKey = localStorage.getItem('sazoqu_eleven_key');
-        const savedVoice = localStorage.getItem('sazoqu_eleven_voice');
-        if (savedGeminiKey) state.geminiKey = savedGeminiKey;
-        if (savedGeminiVoice) state.geminiVoice = savedGeminiVoice;
-        if (savedGeminiModel) state.geminiModel = savedGeminiModel;
-        if (savedKey) state.apiKey = savedKey;
-        if (savedVoice) state.voiceId = savedVoice;
-        if (savedProv === 'gemini' || savedProv === 'elevenlabs') {
-          state.provider = savedProv;
-        } else if (savedKey && !savedGeminiKey) {
-          state.provider = 'elevenlabs';
-        }
-        state.modelId = 'eleven_v4_turbo';
-      } catch (e) {
-        // Ignore storage restrictions
-      }
+        const savedVoice = localStorage.getItem('sazoqu_gemini_voice');
+        if (savedVoice) state.geminiVoice = savedVoice;
+      } catch (e) {}
 
-      // DOM References
       const el = {
+        geminiQuickVoice: document.getElementById('geminiQuickVoice'),
+        btnDownloadAudio: document.getElementById('btnDownloadAudio'),
+        downloadAudioLabel: document.getElementById('downloadAudioLabel'),
+        btnRecordVideo: document.getElementById('btnRecordVideo'),
+        recordBtnLabel: document.getElementById('recordBtnLabel'),
         tabBtnText: document.getElementById('tabBtnText'),
         tabBtnDirector: document.getElementById('tabBtnDirector'),
         panelText: document.getElementById('panelText'),
@@ -520,12 +432,11 @@
         workTitleInput: document.getElementById('workTitleInput'),
         kazakhTextInput: document.getElementById('kazakhTextInput'),
         charCountLabel: document.getElementById('charCountLabel'),
-        btnAnalyzeText: document.getElementById('btnAnalyzeText'),
-        btnReanalyze: document.getElementById('btnReanalyze'),
+        btnClearText: document.getElementById('btnClearText'),
+        btnOpenDirector: document.getElementById('btnOpenDirector'),
         stanzaList: document.getElementById('stanzaList'),
         stageWrapper: document.getElementById('stageWrapper'),
         canvas: document.getElementById('visualizerCanvas'),
-        stageMoodBadge: document.getElementById('stageMoodBadge'),
         stageMoodDot: document.getElementById('stageMoodDot'),
         stageMoodLabel: document.getElementById('stageMoodLabel'),
         stageProgressText: document.getElementById('stageProgressText'),
@@ -541,42 +452,30 @@
         playPauseLabel: document.getElementById('playPauseLabel'),
         btnStop: document.getElementById('btnStop'),
         btnNextStanza: document.getElementById('btnNextStanza'),
-        toggleVoice: document.getElementById('toggleVoice'),
+        toggleMixAmbient: document.getElementById('toggleMixAmbient'),
         toggleEcoBatch: document.getElementById('toggleEcoBatch'),
         btnToggleAmbient: document.getElementById('btnToggleAmbient'),
         ambientVolumeSlider: document.getElementById('ambientVolumeSlider'),
-        voiceInfoHint: document.getElementById('voiceInfoHint'),
-        geminiQuickVoice: document.getElementById('geminiQuickVoice'),
-        btnDownloadAudio: document.getElementById('btnDownloadAudio'),
-        downloadAudioLabel: document.getElementById('downloadAudioLabel'),
-        btnRecordVideo: document.getElementById('btnRecordVideo'),
-        recordBtnLabel: document.getElementById('recordBtnLabel'),
         toastContainer: document.getElementById('toastContainer')
       };
 
-      // Audio & Playback Engine variables
       let audioCtx = null;
       let masterGain = null;
       let ambientGain = null;
       let analyser = null;
       let ambientInterval = null;
       let playbackTimer = null;
-      let activeAudioEl = null;
-      let activeAudioSource = null;
       let activeBufferSource = null;
       let pauseTimeoutId = null;
       let playbackRunId = 0;
       let animFrameId = null;
       let mediaRecorder = null;
       let recordedChunks = [];
-      let availableVoices = [];
       let textSyncTimer = null;
       const audioBlobCache = new Map();
       const pendingFetches = new Map();
       let lastGeneratedAudioUrl = null;
-      let lastGeneratedAudioExt = 'wav';
 
-      // Particles for canvas visual
       const particles = Array.from({ length: 42 }, () => ({
         x: Math.random(),
         y: Math.random(),
@@ -586,7 +485,6 @@
         alpha: 0.2 + Math.random() * 0.5
       }));
 
-      // Utility: Toast
       function showToast(message, type) {
         const toast = document.createElement('div');
         const colorCls =
@@ -600,10 +498,9 @@
           toast.style.opacity = '0';
           toast.style.transform = 'translateY(8px)';
           setTimeout(() => toast.remove(), 300);
-        }, 2800);
+        }, 3000);
       }
 
-      // Utility: Format seconds
       function formatTime(sec) {
         const s = Math.max(0, Math.floor(sec || 0));
         const m = Math.floor(s / 60);
@@ -611,24 +508,18 @@
         return `${m}:${r < 10 ? '0' : ''}${r}`;
       }
 
-      // Emotion Detection Heuristic for Kazakh Text
+      function escapeHtml(str) {
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
       function detectEmotion(text) {
         const lower = text.toLowerCase();
-        const scores = {
-          sagynysh: 0,
-          zhiger: 0,
-          naziktik: 0,
-          sybyr: 0,
-          teren_oi: 0,
-          quanysh: 0
-        };
-
+        const scores = { sagynysh: 0, zhiger: 0, naziktik: 0, sybyr: 0, teren_oi: 0, quanysh: 0 };
         Object.values(EMOTIONS).forEach((emo) => {
           emo.keywords.forEach((kw) => {
             if (lower.includes(kw)) scores[emo.id] += 2;
           });
         });
-
         if (text.includes('!')) scores.zhiger += 2;
         if (text.includes('...')) scores.sybyr += 2;
         if (text.includes('?')) scores.teren_oi += 1;
@@ -647,19 +538,13 @@
       function estimateDuration(text, rate) {
         const words = text.trim().split(/\s+/).filter(Boolean).length;
         const safeRate = Math.max(0.5, rate || 1);
-        return Math.max(2.8, (words * 0.56) / safeRate);
+        return Math.max(2.6, (words * 0.58) / safeRate);
       }
 
-      // Parse Kazakh text into directed stanzas
       function analyzeTextToStanzas(rawText) {
         const cleaned = rawText.replace(/\r\n/g, '\n').trim();
         if (!cleaned) return [];
-
-        const blocks = cleaned
-          .split(/\n\s*\n+/)
-          .map((b) => b.trim())
-          .filter(Boolean);
-
+        const blocks = cleaned.split(/\n\s*\n+/).map((b) => b.trim()).filter(Boolean);
         return blocks.map((block, idx) => {
           const emotionId = detectEmotion(block);
           const emo = EMOTIONS[emotionId];
@@ -670,7 +555,6 @@
             lines,
             emotionId,
             rate: emo.defaultRate,
-            pitch: emo.defaultPitch,
             pause: emo.defaultPause,
             duration: estimateDuration(block, emo.defaultRate)
           };
@@ -689,14 +573,45 @@
         return sum;
       }
 
-      // Render Stanza Director List
+      // Immediate auto-sync whenever text is typed, pasted, or loaded via PDF
+      function syncTextImmediately(showNotice) {
+        const currentInput = el.kazakhTextInput.value;
+        el.charCountLabel.textContent = `${currentInput.length} таңба`;
+        if (currentInput === state.rawText) return;
+
+        if (state.isPlaying) pausePlayback();
+        state.rawText = currentInput;
+        lastGeneratedAudioUrl = null;
+        state.stanzas = analyzeTextToStanzas(state.rawText);
+        state.activeIndex = 0;
+        state.stanzaProgress = 0;
+
+        // Auto-fill title from first short line if user left title blank
+        if (!el.workTitleInput.value.trim() && state.stanzas.length) {
+          const firstLine = state.stanzas[0].lines[0] || '';
+          if (firstLine.length > 0 && firstLine.length <= 45) {
+            state.title = firstLine;
+          } else {
+            state.title = '';
+          }
+        } else {
+          state.title = el.workTitleInput.value.trim();
+        }
+
+        renderStanzaList();
+        updateStageHud();
+        if (showNotice && state.stanzas.length) {
+          showToast(`${state.stanzas.length} шумаққа эмоция автоматты қойылды`, 'info');
+        }
+      }
+
       function renderStanzaList() {
         el.stanzaCountBadge.textContent = String(state.stanzas.length);
         el.stanzaList.innerHTML = '';
 
         if (!state.stanzas.length) {
           el.stanzaList.innerHTML =
-            '<p class="text-xs text-slate-400 text-center py-8">Мәтін бос. Алдымен қазақша өлең немесе үзінді енгізіңіз.</p>';
+            '<p class="text-xs text-slate-400 text-center py-8">Мәтін бос. «Мәтін және PDF» бөліміне өз өлеңіңізді қойыңыз немесе PDF жүктеңіз.</p>';
           return;
         }
 
@@ -724,7 +639,7 @@
                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${emo.primary}"></span>
                 <span class="text-xs font-semibold text-white truncate">${emo.name}</span>
               </div>
-              <span class="text-[10px] font-mono text-slate-400 shrink-0">${stanza.duration.toFixed(1)}с + ${stanza.pause.toFixed(1)}с</span>
+              <span class="text-[10px] font-mono text-slate-400 shrink-0">${stanza.duration.toFixed(1)}с</span>
             </div>
             <p class="font-serif-kz text-xs text-slate-300 leading-relaxed whitespace-pre-line mb-3 line-clamp-3">${escapeHtml(stanza.text)}</p>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-white/10">
@@ -759,62 +674,56 @@
         });
       }
 
-      function escapeHtml(str) {
-        return str
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;');
-      }
-
-      // Delegate controls inside stanza list
       el.stanzaList.addEventListener('change', (evt) => {
         const target = evt.target;
         const idx = Number(target.dataset.idx);
-        const action = target.dataset.action;
         if (Number.isNaN(idx) || !state.stanzas[idx]) return;
-
-        const stanza = state.stanzas[idx];
-        if (action === 'emotion') {
+        if (target.dataset.action === 'emotion') {
+          const stanza = state.stanzas[idx];
           stanza.emotionId = target.value;
           const emo = EMOTIONS[stanza.emotionId];
           stanza.rate = emo.defaultRate;
-          stanza.pitch = emo.defaultPitch;
           stanza.pause = emo.defaultPause;
           stanza.duration = estimateDuration(stanza.text, stanza.rate);
+          lastGeneratedAudioUrl = null;
           state.activeIndex = idx;
           renderStanzaList();
           updateStageHud();
-          showToast(`Шумақ ${idx + 1}: ${emo.name} (${emo.delivery})`, 'info');
+          showToast(`Шумақ ${idx + 1}: ${emo.name}`, 'info');
         }
       });
 
       el.stanzaList.addEventListener('input', (evt) => {
         const target = evt.target;
         const idx = Number(target.dataset.idx);
-        const action = target.dataset.action;
         if (Number.isNaN(idx) || !state.stanzas[idx]) return;
-
         const stanza = state.stanzas[idx];
-        if (action === 'rate') {
+        if (target.dataset.action === 'rate') {
           stanza.rate = parseFloat(target.value);
           stanza.duration = estimateDuration(stanza.text, stanza.rate);
+          lastGeneratedAudioUrl = null;
           target.previousElementSibling.lastElementChild.textContent = `${stanza.rate.toFixed(2)}x`;
           updateTimeDisplay();
-        } else if (action === 'pause') {
+        } else if (target.dataset.action === 'pause') {
           stanza.pause = parseFloat(target.value);
           target.previousElementSibling.lastElementChild.textContent = `${stanza.pause.toFixed(1)}с`;
           updateTimeDisplay();
         }
       });
 
-      // Update Stage HUD
       function updateStageHud() {
         const stanza = state.stanzas[state.activeIndex];
-        const emo = stanza ? EMOTIONS[stanza.emotionId] : EMOTIONS.teren_oi;
-        el.stageMoodDot.style.backgroundColor = emo.primary;
-        el.stageMoodLabel.textContent = `${emo.name} · ${emo.delivery}`;
-        el.stageProgressText.textContent = `${state.stanzas.length ? state.activeIndex + 1 : 0} / ${state.stanzas.length}`;
-        el.engineBadge.textContent = `Gemini 3.8 TTS (${state.geminiVoice}) + Эмбиент`;
+        if (stanza) {
+          const emo = EMOTIONS[stanza.emotionId] || EMOTIONS.teren_oi;
+          el.stageMoodDot.style.backgroundColor = emo.primary;
+          el.stageMoodLabel.textContent = `${emo.name} · ${emo.delivery}`;
+          el.stageProgressText.textContent = `${state.activeIndex + 1} / ${state.stanzas.length}`;
+        } else {
+          el.stageMoodDot.style.backgroundColor = '#e5b869';
+          el.stageMoodLabel.textContent = 'Мәтін күтілуде';
+          el.stageProgressText.textContent = '0 / 0';
+        }
+        el.engineBadge.textContent = `Gemini 3.8 TTS (${state.geminiVoice})`;
         updateTimeDisplay();
       }
 
@@ -830,16 +739,16 @@
         el.progressBarFill.style.width = `${pct}%`;
       }
 
-      // Web Audio Ambient Engine (Kazakh pentatonic / dombra-inspired pluck + pad)
+      // Live Web Audio Engine
       function ensureAudioContext() {
         if (!audioCtx) {
           const AudioContextClass = window.AudioContext || window.webkitAudioContext;
           audioCtx = new AudioContextClass();
           masterGain = audioCtx.createGain();
-          masterGain.gain.value = 0.9;
+          masterGain.gain.value = 0.92;
 
           ambientGain = audioCtx.createGain();
-          ambientGain.gain.value = state.ambientEnabled ? state.ambientVolume * 0.35 : 0;
+          ambientGain.gain.value = state.ambientEnabled ? state.ambientVolume * 0.32 : 0;
 
           analyser = audioCtx.createAnalyser();
           analyser.fftSize = 128;
@@ -862,7 +771,6 @@
         const freq = scale[Math.floor(Math.random() * scale.length)];
         const now = audioCtx.currentTime;
 
-        // Soft warm pad / plucked overtone
         const osc = audioCtx.createOscillator();
         const sub = audioCtx.createOscillator();
         const noteGain = audioCtx.createGain();
@@ -874,13 +782,13 @@
         sub.frequency.setValueAtTime(freq * 0.5, now);
 
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(emo.id === 'sybyr' ? 600 : 1200, now);
+        filter.frequency.setValueAtTime(emo.id === 'sybyr' ? 560 : 1050, now);
 
-        const attack = emo.id === 'zhiger' ? 0.03 : 0.35;
-        const decay = emo.id === 'zhiger' ? 1.4 : 2.8;
+        const attack = emo.id === 'zhiger' ? 0.04 : 0.35;
+        const decay = emo.id === 'zhiger' ? 1.5 : 2.9;
 
         noteGain.gain.setValueAtTime(0.0001, now);
-        noteGain.gain.linearRampToValueAtTime(0.28, now + attack);
+        noteGain.gain.linearRampToValueAtTime(0.24, now + attack);
         noteGain.gain.exponentialRampToValueAtTime(0.0001, now + decay);
 
         osc.connect(filter);
@@ -909,34 +817,7 @@
         }
       }
 
-      // Speech Synthesis Voice Detection
-      function loadSystemVoices() {
-        if (!('speechSynthesis' in window)) {
-          el.voiceInfoHint.textContent = 'Браузер TTS қолдамайды (эмбиент режимі)';
-          return;
-        }
-        availableVoices = window.speechSynthesis.getVoices() || [];
-        const kkVoice = availableVoices.find((v) => v.lang && v.lang.toLowerCase().startsWith('kk'));
-        const ruVoice = availableVoices.find((v) => v.lang && v.lang.toLowerCase().startsWith('ru'));
-        if (kkVoice) {
-          el.voiceInfoHint.textContent = `Қазақша дауыс табылды: ${kkVoice.name}`;
-        } else if (ruVoice) {
-          el.voiceInfoHint.textContent = 'Қазақша жүйелік дауыс жоқ, ElevenLabs API ұсынылады';
-        } else {
-          el.voiceInfoHint.textContent = 'Демо визуал және эмбиент режимі';
-        }
-      }
-
-      if ('speechSynthesis' in window) {
-        loadSystemVoices();
-        window.speechSynthesis.onvoiceschanged = loadSystemVoices;
-      }
-
-      // Stop all active audio/speech
       function stopCurrentSpeech() {
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-        }
         if (pauseTimeoutId) {
           clearTimeout(pauseTimeoutId);
           pauseTimeoutId = null;
@@ -948,22 +829,14 @@
           } catch (e) {}
           activeBufferSource = null;
         }
-        if (activeAudioEl) {
-          activeAudioEl.pause();
-          activeAudioEl.src = '';
-          activeAudioEl = null;
-        }
         if (playbackTimer) {
           clearInterval(playbackTimer);
           playbackTimer = null;
         }
       }
 
-      function getStanzaCacheKey(stanza) {
-        return `gemini_srv|${state.geminiVoice}|${stanza.emotionId}|${stanza.rate.toFixed(2)}|${stanza.text}`;
-      }
-
-      async function callServerGeminiTts(text, emotionId, rate, multiStanza) {
+      // Server Gemini 3.8 TTS Calls
+      async function callServerGeminiTts(text, emotionId, rate, multiStanza, stanzaEmotions) {
         const response = await fetch('/api/tts', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -971,9 +844,10 @@
             text: text,
             voice: state.geminiVoice || 'Charon',
             emotion: emotionId || 'teren_oi',
-            rate: rate || 0.92,
+            rate: rate || 0.90,
             model: 'gemini-3.8-flash-tts',
-            multi_stanza: Boolean(multiStanza)
+            multi_stanza: Boolean(multiStanza),
+            stanza_emotions: stanzaEmotions || []
           })
         });
         if (!response.ok) {
@@ -990,14 +864,18 @@
         return URL.createObjectURL(blob);
       }
 
-      async function fetchActiveProviderAudio(stanza) {
+      function getStanzaCacheKey(stanza) {
+        return `g|${state.geminiVoice}|${stanza.emotionId}|${stanza.rate.toFixed(2)}|${stanza.text}`;
+      }
+
+      async function fetchSingleStanzaAudio(stanza) {
         const key = getStanzaCacheKey(stanza);
         if (audioBlobCache.has(key)) return audioBlobCache.get(key);
         if (pendingFetches.has(key)) return pendingFetches.get(key);
 
         const task = (async () => {
           try {
-            const url = await callServerGeminiTts(stanza.text, stanza.emotionId, stanza.rate, false);
+            const url = await callServerGeminiTts(stanza.text, stanza.emotionId, stanza.rate, false, []);
             audioBlobCache.set(key, url);
             return url;
           } finally {
@@ -1008,17 +886,18 @@
         return task;
       }
 
-      async function fetchGeminiWholePoemAudio(startIndex) {
+      async function fetchWholePoemAudio(startIndex) {
         const slice = state.stanzas.slice(startIndex);
         const first = slice[0];
         const combinedText = slice.map((st) => st.text).join('\n\n');
-        const key = `gemini_whole|${state.geminiVoice}|${first.emotionId}|${combinedText}`;
+        const emotionsArc = slice.map((st) => (EMOTIONS[st.emotionId] ? EMOTIONS[st.emotionId].name : 'Терең ой'));
+        const key = `g_whole|${state.geminiVoice}|${emotionsArc.join(',')}|${first.rate.toFixed(2)}|${combinedText}`;
         if (audioBlobCache.has(key)) return audioBlobCache.get(key);
         if (pendingFetches.has(key)) return pendingFetches.get(key);
 
         const task = (async () => {
           try {
-            const url = await callServerGeminiTts(combinedText, first.emotionId, first.rate, true);
+            const url = await callServerGeminiTts(combinedText, first.emotionId, first.rate, true, emotionsArc);
             audioBlobCache.set(key, url);
             return url;
           } finally {
@@ -1029,14 +908,122 @@
         return task;
       }
 
-      function prefetchNextStanza(nextIdx) {
-        if (!state.voiceEnabled) return;
-        const nextStanza = state.stanzas[nextIdx];
-        if (!nextStanza) return;
-        fetchActiveProviderAudio(nextStanza).catch(() => {});
+      // OfflineAudioContext Mixer: mixes generated Kazakh voice WAV with soft emotion-matched ambient music for download!
+      function encodeAudioBufferToWav(audioBuffer) {
+        const numChannels = audioBuffer.numberOfChannels;
+        const sampleRate = audioBuffer.sampleRate;
+        const length = audioBuffer.length;
+        const bytesPerSample = 2;
+        const blockAlign = numChannels * bytesPerSample;
+        const dataSize = length * blockAlign;
+        const buffer = new ArrayBuffer(44 + dataSize);
+        const view = new DataView(buffer);
+
+        const writeStr = (off, str) => {
+          for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+        };
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + dataSize, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, numChannels, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * blockAlign, true);
+        view.setUint16(32, blockAlign, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, dataSize, true);
+
+        const channels = [];
+        for (let c = 0; c < numChannels; c++) channels.push(audioBuffer.getChannelData(c));
+        let offset = 44;
+        for (let i = 0; i < length; i++) {
+          for (let c = 0; c < numChannels; c++) {
+            const sample = Math.max(-1, Math.min(1, channels[c][i]));
+            view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+            offset += 2;
+          }
+        }
+        return new Blob([buffer], { type: 'audio/wav' });
       }
 
-      // Play a single stanza
+      async function mixVoiceWithAmbientWav(voiceBlobUrl) {
+        ensureAudioContext();
+        const resp = await fetch(voiceBlobUrl);
+        const arrBuf = await resp.arrayBuffer();
+        const voiceBuf = await audioCtx.decodeAudioData(arrBuf);
+
+        const sampleRate = voiceBuf.sampleRate;
+        const tailSeconds = 2.6;
+        const totalDuration = voiceBuf.duration + tailSeconds;
+        const offline = new OfflineAudioContext(2, Math.ceil(totalDuration * sampleRate), sampleRate);
+
+        // Voice track (clear center)
+        const voiceSrc = offline.createBufferSource();
+        voiceSrc.buffer = voiceBuf;
+        const voiceGain = offline.createGain();
+        voiceGain.gain.value = 1.0;
+        voiceSrc.connect(voiceGain);
+        voiceGain.connect(offline.destination);
+        voiceSrc.start(0.35);
+
+        // Soft atmospheric pad + gentle pentatonic piano/plucked accompaniment
+        const firstStanza = state.stanzas[0];
+        const emo = firstStanza ? (EMOTIONS[firstStanza.emotionId] || EMOTIONS.sagynysh) : EMOTIONS.sagynysh;
+        const ambientLevel = Math.max(0.08, Math.min(0.28, state.ambientVolume * 0.42));
+
+        const ambBus = offline.createGain();
+        ambBus.gain.setValueAtTime(0.0001, 0);
+        ambBus.gain.linearRampToValueAtTime(ambientLevel, 1.5);
+        ambBus.gain.setValueAtTime(ambientLevel, Math.max(1.6, totalDuration - 2.4));
+        ambBus.gain.linearRampToValueAtTime(0.0001, totalDuration);
+
+        const lowpass = offline.createBiquadFilter();
+        lowpass.type = 'lowpass';
+        lowpass.frequency.value = 880;
+        ambBus.connect(lowpass);
+        lowpass.connect(offline.destination);
+
+        // Warm continuous drone pad (root + fifth)
+        [emo.padRoot, emo.padRoot * 1.5].forEach((freq, i) => {
+          const osc = offline.createOscillator();
+          const g = offline.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          g.gain.value = i === 0 ? 0.28 : 0.14;
+          osc.connect(g);
+          g.connect(ambBus);
+          osc.start(0);
+          osc.stop(totalDuration);
+        });
+
+        // Gentle poetic pentatonic notes throughout the reading
+        const scale = emo.scale;
+        let t = 0.2;
+        let step = 0;
+        while (t < totalDuration - 1.5) {
+          const freq = scale[(step * 2 + (step % 3)) % scale.length];
+          const osc = offline.createOscillator();
+          const g = offline.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.22, t + 0.35);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 2.8);
+          osc.connect(g);
+          g.connect(ambBus);
+          osc.start(t);
+          osc.stop(t + 2.9);
+          t += 2.15;
+          step += 1;
+        }
+
+        const rendered = await offline.startRendering();
+        return encodeAudioBufferToWav(rendered);
+      }
+
       async function playStanzaAt(index, runId) {
         if (runId !== playbackRunId || !state.isPlaying) return;
         if (index >= state.stanzas.length) {
@@ -1049,199 +1036,128 @@
         state.stanzaProgress = 0;
         renderStanzaList();
         updateStageHud();
-
-        const stanza = state.stanzas[index];
         stopCurrentSpeech();
 
-        // Always use server-side Gemini 3.8 TTS (API key stored safely on Render)
-        if (state.voiceEnabled) {
-          try {
-            const useWholePoem = state.ecoBatch && state.stanzas.length - index > 1;
+        const stanza = state.stanzas[index];
+        try {
+          const useWholePoem = state.ecoBatch && state.stanzas.length - index > 1;
+          el.btnPlayPause.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Дайындалуда...</span>';
+          if (window.lucide) window.lucide.createIcons();
 
-            el.btnPlayPause.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Дайындалуда...</span>';
-            if (window.lucide) window.lucide.createIcons();
+          const audioUrl = useWholePoem
+            ? await fetchWholePoemAudio(index)
+            : await fetchSingleStanzaAudio(stanza);
 
-            const audioUrl = useWholePoem
-              ? await fetchGeminiWholePoemAudio(index)
-              : await fetchActiveProviderAudio(stanza);
-            lastGeneratedAudioUrl = audioUrl;
-            lastGeneratedAudioExt = 'wav';
+          if (runId !== playbackRunId || !state.isPlaying) return;
+          lastGeneratedAudioUrl = audioUrl;
+          updatePlayButtonUi();
 
-            if (runId !== playbackRunId || !state.isPlaying) {
-              return;
+          if (!useWholePoem && state.stanzas[index + 1]) {
+            fetchSingleStanzaAudio(state.stanzas[index + 1]).catch(() => {});
+          }
+
+          ensureAudioContext();
+          const res = await fetch(audioUrl);
+          const arrBuf = await res.arrayBuffer();
+          const audioBuffer = await audioCtx.decodeAudioData(arrBuf);
+          if (runId !== playbackRunId || !state.isPlaying) return;
+
+          const source = audioCtx.createBufferSource();
+          source.buffer = audioBuffer;
+          source.connect(analyser);
+          activeBufferSource = source;
+
+          const realDur = audioBuffer.duration || stanza.duration;
+          const startedAt = audioCtx.currentTime;
+
+          if (useWholePoem) {
+            const slice = state.stanzas.slice(index);
+            const weights = slice.map((st) => Math.max(10, st.text.length));
+            const totalWeight = weights.reduce((a, b) => a + b, 0);
+            const boundaries = [];
+            let acc = 0;
+            for (let i = 0; i < slice.length; i++) {
+              const dur = (weights[i] / totalWeight) * realDur;
+              slice[i].duration = dur;
+              boundaries.push({ idx: index + i, start: acc, end: acc + dur });
+              acc += dur;
             }
-            updatePlayButtonUi();
-            if (!useWholePoem) {
-              prefetchNextStanza(index + 1);
-            }
+            updateTimeDisplay();
 
-            ensureAudioContext();
-            const res = await fetch(audioUrl);
-            const arrBuf = await res.arrayBuffer();
-            const audioBuffer = await audioCtx.decodeAudioData(arrBuf);
-            if (runId !== playbackRunId || !state.isPlaying) {
-              return;
-            }
-
-            const source = audioCtx.createBufferSource();
-            source.buffer = audioBuffer;
-            source.connect(analyser);
-            activeBufferSource = source;
-
-            const realDur = audioBuffer.duration || stanza.duration;
-            const startedAt = audioCtx.currentTime;
-
-            if (useWholePoem) {
-              // Distribute realDur proportionally across remaining stanzas by character length
-              const slice = state.stanzas.slice(index);
-              const weights = slice.map((st) => Math.max(10, st.text.length));
-              const totalWeight = weights.reduce((a, b) => a + b, 0);
-              const boundaries = [];
-              let acc = 0;
-              for (let i = 0; i < slice.length; i++) {
-                const dur = (weights[i] / totalWeight) * realDur;
-                slice[i].duration = dur;
-                boundaries.push({ idx: index + i, start: acc, end: acc + dur });
-                acc += dur;
+            playbackTimer = setInterval(() => {
+              if (runId !== playbackRunId || !state.isPlaying) {
+                clearInterval(playbackTimer);
+                playbackTimer = null;
+                return;
               }
-              updateTimeDisplay();
-
-              playbackTimer = setInterval(() => {
-                if (runId !== playbackRunId || !state.isPlaying) {
-                  clearInterval(playbackTimer);
-                  playbackTimer = null;
-                  return;
+              const elapsed = audioCtx.currentTime - startedAt;
+              const seg =
+                boundaries.find((b) => elapsed >= b.start && elapsed < b.end) ||
+                boundaries[boundaries.length - 1];
+              if (seg) {
+                if (state.activeIndex !== seg.idx) {
+                  state.activeIndex = seg.idx;
+                  renderStanzaList();
+                  updateStageHud();
                 }
-                const elapsed = audioCtx.currentTime - startedAt;
-                const currentSeg =
-                  boundaries.find((b) => elapsed >= b.start && elapsed < b.end) ||
-                  boundaries[boundaries.length - 1];
-                if (currentSeg) {
-                  if (state.activeIndex !== currentSeg.idx) {
-                    state.activeIndex = currentSeg.idx;
-                    renderStanzaList();
-                    updateStageHud();
-                  }
-                  const segDur = Math.max(0.1, currentSeg.end - currentSeg.start);
-                  state.stanzaProgress = Math.min(1, Math.max(0, (elapsed - currentSeg.start) / segDur));
-                  updateTimeDisplay();
-                }
-              }, 50);
-
-              source.onended = () => {
-                if (playbackTimer) {
-                  clearInterval(playbackTimer);
-                  playbackTimer = null;
-                }
-                activeBufferSource = null;
-                if (runId !== playbackRunId || !state.isPlaying) return;
-                stopPlayback();
-                showToast('Оқу аяқталды', 'info');
-              };
-            } else {
-              stanza.duration = realDur;
-              updateTimeDisplay();
-
-              playbackTimer = setInterval(() => {
-                if (runId !== playbackRunId || !state.isPlaying) {
-                  clearInterval(playbackTimer);
-                  playbackTimer = null;
-                  return;
-                }
-                const elapsed = audioCtx.currentTime - startedAt;
-                state.stanzaProgress = Math.min(1, elapsed / Math.max(0.1, realDur));
+                const segDur = Math.max(0.1, seg.end - seg.start);
+                state.stanzaProgress = Math.min(1, Math.max(0, (elapsed - seg.start) / segDur));
                 updateTimeDisplay();
-              }, 50);
+              }
+            }, 50);
 
-              source.onended = () => {
-                if (playbackTimer) {
-                  clearInterval(playbackTimer);
-                  playbackTimer = null;
-                }
-                activeBufferSource = null;
-                if (runId !== playbackRunId || !state.isPlaying) return;
-                state.stanzaProgress = 1;
-                updateTimeDisplay();
-                pauseTimeoutId = setTimeout(() => {
-                  pauseTimeoutId = null;
-                  if (runId === playbackRunId && state.isPlaying) {
-                    playStanzaAt(index + 1, runId);
-                  }
-                }, stanza.pause * 1000);
-              };
-            }
-
-            source.start(0);
-            return;
-          } catch (err) {
-            updatePlayButtonUi();
-            const msg = (err && err.message) ? err.message : '';
-            if (err && err.status === 429 || msg.includes('429')) {
-              showToast('Google AI бүгінгі тегін лимиті толды (ертең жаңарады)', 'error');
-            } else if (msg.includes('402') || msg.toLowerCase().includes('paid')) {
-              showToast('Бұл дауыс ақылы тарифті сұрайды', 'error');
-            } else {
-              showToast(`Аудио қатесі (${err && err.status ? 'HTTP ' + err.status : msg.slice(0, 40) || 'байланыс жоқ'}), демо оқуға ауысты`, 'error');
-            }
-          }
-        }
-
-        // Demo / Browser SpeechSynthesis + Smooth Timer Progression
-        if (state.voiceEnabled && 'speechSynthesis' in window) {
-          const utter = new SpeechSynthesisUtterance(stanza.text);
-          const kkVoice = availableVoices.find((v) => v.lang && v.lang.toLowerCase().startsWith('kk'));
-          const ruVoice = availableVoices.find((v) => v.lang && v.lang.toLowerCase().startsWith('ru'));
-          if (kkVoice) {
-            utter.voice = kkVoice;
-            utter.lang = kkVoice.lang;
-          } else if (ruVoice) {
-            utter.voice = ruVoice;
-            utter.lang = ruVoice.lang;
+            source.onended = () => {
+              if (playbackTimer) { clearInterval(playbackTimer); playbackTimer = null; }
+              activeBufferSource = null;
+              if (runId !== playbackRunId || !state.isPlaying) return;
+              stopPlayback();
+              showToast('Оқу аяқталды', 'info');
+            };
           } else {
-            utter.lang = 'kk-KZ';
+            stanza.duration = realDur;
+            updateTimeDisplay();
+            playbackTimer = setInterval(() => {
+              if (runId !== playbackRunId || !state.isPlaying) {
+                clearInterval(playbackTimer);
+                playbackTimer = null;
+                return;
+              }
+              const elapsed = audioCtx.currentTime - startedAt;
+              state.stanzaProgress = Math.min(1, elapsed / Math.max(0.1, realDur));
+              updateTimeDisplay();
+            }, 50);
+
+            source.onended = () => {
+              if (playbackTimer) { clearInterval(playbackTimer); playbackTimer = null; }
+              activeBufferSource = null;
+              if (runId !== playbackRunId || !state.isPlaying) return;
+              state.stanzaProgress = 1;
+              updateTimeDisplay();
+              pauseTimeoutId = setTimeout(() => {
+                pauseTimeoutId = null;
+                if (runId === playbackRunId && state.isPlaying) {
+                  playStanzaAt(index + 1, runId);
+                }
+              }, stanza.pause * 1000);
+            };
           }
-          utter.rate = stanza.rate;
-          utter.pitch = stanza.pitch;
-          window.speechSynthesis.speak(utter);
-        }
 
-        const totalMs = (stanza.duration + stanza.pause) * 1000;
-        const startTs = performance.now();
-
-        playbackTimer = setInterval(() => {
-          if (runId !== playbackRunId || !state.isPlaying) {
-            clearInterval(playbackTimer);
-            return;
+          source.start(0);
+        } catch (err) {
+          stopPlayback();
+          const msg = (err && err.message) ? err.message : '';
+          if ((err && err.status === 429) || msg.includes('429')) {
+            showToast('Google AI бүгінгі тегін лимиті толды', 'error');
+          } else {
+            showToast(`Оқу қатесі: ${msg.slice(0, 60) || 'байланыс жоқ'}`, 'error');
           }
-          const elapsed = performance.now() - startTs;
-          state.stanzaProgress = Math.min(1, elapsed / totalMs);
-          updateTimeDisplay();
-
-          if (elapsed >= totalMs) {
-            clearInterval(playbackTimer);
-            playbackTimer = null;
-            playStanzaAt(index + 1, runId);
-          }
-        }, 50);
-      }
-
-      function syncTextIfChanged() {
-        const currentInput = el.kazakhTextInput.value;
-        if (currentInput !== state.rawText) {
-          state.title = el.workTitleInput.value.trim() || 'Қазақша шығарма';
-          state.rawText = currentInput;
-          state.stanzas = analyzeTextToStanzas(state.rawText);
-          state.activeIndex = 0;
-          state.stanzaProgress = 0;
-          renderStanzaList();
-          updateStageHud();
         }
       }
 
       function startPlayback() {
-        syncTextIfChanged();
+        syncTextImmediately(false);
         if (!state.stanzas.length) {
-          showToast('Алдымен қазақша мәтін енгізіңіз', 'error');
+          showToast('Алдымен өлеңіңізді қойыңыз немесе PDF жүктеңіз', 'error');
           return;
         }
         ensureAudioContext();
@@ -1285,14 +1201,13 @@
       }
 
       function updatePlayButtonUi() {
-        el.playPauseLabel.textContent = state.isPlaying ? 'Кідірту' : 'Мәнерлеп оқу';
         el.btnPlayPause.innerHTML = state.isPlaying
           ? '<i data-lucide="pause" class="w-4 h-4"></i><span>Кідірту</span>'
           : '<i data-lucide="play" class="w-4 h-4"></i><span>Мәнерлеп оқу</span>';
         if (window.lucide) window.lucide.createIcons();
       }
 
-      // Canvas Sizing & Audio-Reactive Visualizer Loop
+      // Visualizer Canvas
       function resizeCanvas() {
         const rect = el.stageWrapper.getBoundingClientRect();
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1305,198 +1220,6 @@
         const g = parseInt(hex.slice(3, 5), 16);
         const b = parseInt(hex.slice(5, 7), 16);
         return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-      }
-
-      function drawVisualizer(ts) {
-        const canvas = el.canvas;
-        const ctx = canvas.getContext('2d');
-        const w = canvas.width;
-        const h = canvas.height;
-        const t = ts * 0.001;
-
-        const stanza = state.stanzas[state.activeIndex];
-        const emo = stanza ? EMOTIONS[stanza.emotionId] : EMOTIONS.sagynysh;
-
-        // Read live frequency data or synthesize smooth speech-like energy when playing
-        const freqCount = 48;
-        const freqData = new Uint8Array(freqCount);
-        let energy = 0.08;
-
-        if (analyser && state.isPlaying) {
-          const raw = new Uint8Array(analyser.frequencyBinCount);
-          analyser.getByteFrequencyData(raw);
-          let sum = 0;
-          for (let i = 0; i < freqCount; i++) {
-            const val = raw[i % raw.length] || 0;
-            // Blend subtle speech cadence when using browser speechSynthesis
-            const synthPulse =
-              (Math.sin(t * 5.2 + i * 0.35) * 0.5 + 0.5) *
-              (Math.sin(t * 2.1 + i * 0.15) * 0.5 + 0.5) *
-              135;
-            const blended = Math.max(val, state.voiceEnabled ? synthPulse : val * 1.15);
-            freqData[i] = blended;
-            sum += blended;
-          }
-          energy = Math.min(1, sum / (freqCount * 160));
-        } else {
-          for (let i = 0; i < freqCount; i++) {
-            freqData[i] = (Math.sin(t * 1.4 + i * 0.25) * 0.5 + 0.5) * 26;
-          }
-        }
-
-        // Background Gradient
-        const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
-        bgGrad.addColorStop(0, emo.bgTop);
-        bgGrad.addColorStop(1, emo.bgBottom);
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, w, h);
-
-        // Ambient Radial Glow
-        const glowRadius = Math.max(w, h) * (0.42 + energy * 0.14);
-        const radGrad = ctx.createRadialGradient(w * 0.5, h * 0.48, 10, w * 0.5, h * 0.48, glowRadius);
-        radGrad.addColorStop(0, hexToRgba(emo.primary, 0.22 + energy * 0.14));
-        radGrad.addColorStop(0.55, hexToRgba(emo.secondary, 0.08));
-        radGrad.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = radGrad;
-        ctx.fillRect(0, 0, w, h);
-
-        // Floating Atmospheric Particles
-        particles.forEach((p) => {
-          p.x += p.vx * (1 + energy * 2);
-          p.y += p.vy * (1 + energy * 2);
-          if (p.y < -0.02) {
-            p.y = 1.02;
-            p.x = Math.random();
-          }
-          if (p.x < 0) p.x = 1;
-          if (p.x > 1) p.x = 0;
-          ctx.beginPath();
-          ctx.arc(p.x * w, p.y * h, p.r * (w / 900 + 0.6), 0, Math.PI * 2);
-          ctx.fillStyle = hexToRgba(emo.primary, p.alpha * (0.5 + energy));
-          ctx.fill();
-        });
-
-        // Visual Modes
-        if (state.visMode === 'wave') {
-          const baseY = h * 0.74;
-          for (let layer = 0; layer < 3; layer++) {
-            ctx.beginPath();
-            const ampScale = (1 - layer * 0.26) * (h * 0.11);
-            for (let x = 0; x <= w; x += 8) {
-              const norm = x / w;
-              const env = Math.sin(norm * Math.PI);
-              const fIdx = Math.floor(norm * (freqCount - 1));
-              const fVal = freqData[fIdx] / 255;
-              const y =
-                baseY +
-                Math.sin(norm * (5 + layer * 2) + t * (2.2 + layer * 0.6)) *
-                  ampScale *
-                  env *
-                  (0.28 + fVal * 1.1);
-              if (x === 0) ctx.moveTo(x, y);
-              else ctx.lineTo(x, y);
-            }
-            ctx.strokeStyle = hexToRgba(layer === 0 ? emo.primary : emo.secondary, 0.7 - layer * 0.18);
-            ctx.lineWidth = (3 - layer * 0.7) * (w / 900 + 0.5);
-            ctx.stroke();
-          }
-        } else if (state.visMode === 'ring') {
-          const cx = w * 0.5;
-          const cy = h * 0.5;
-          const baseR = Math.min(w, h) * 0.28;
-          ctx.beginPath();
-          for (let i = 0; i <= freqCount; i++) {
-            const angle = (i / freqCount) * Math.PI * 2 - Math.PI / 2;
-            const val = freqData[i % freqCount] / 255;
-            const r = baseR + val * (Math.min(w, h) * 0.12);
-            const x = cx + Math.cos(angle) * r;
-            const y = cy + Math.sin(angle) * r;
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.closePath();
-          ctx.strokeStyle = hexToRgba(emo.primary, 0.85);
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          ctx.beginPath();
-          ctx.arc(cx, cy, baseR * (0.94 + energy * 0.08), 0, Math.PI * 2);
-          ctx.strokeStyle = hexToRgba(emo.secondary, 0.3);
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-        } else if (state.visMode === 'bars') {
-          const barW = (w * 0.72) / freqCount;
-          const startX = w * 0.14;
-          const baseY = h * 0.84;
-          for (let i = 0; i < freqCount; i++) {
-            const val = freqData[i] / 255;
-            const barH = Math.max(4, val * h * 0.22);
-            const x = startX + i * barW;
-            const grad = ctx.createLinearGradient(0, baseY - barH, 0, baseY);
-            grad.addColorStop(0, emo.primary);
-            grad.addColorStop(1, hexToRgba(emo.secondary, 0.25));
-            ctx.fillStyle = grad;
-            ctx.fillRect(x, baseY - barH, Math.max(2, barW - 3), barH);
-          }
-        }
-
-        // Render Title & Synced Kazakh Poetry Typography directly on Canvas (so Video Record captures it!)
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-
-        const titleSize = Math.max(13, Math.floor(Math.min(w, h) * 0.03));
-        ctx.font = `600 ${titleSize}px Inter, sans-serif`;
-        ctx.fillStyle = hexToRgba('#f8fafc', 0.55);
-        ctx.fillText(state.title || 'Қазақша мәнерлеп оқу', w * 0.5, h * 0.25);
-
-        if (stanza && stanza.lines.length) {
-          const lines = stanza.lines;
-          const baseFontSize = Math.max(
-            18,
-            Math.floor(Math.min(w, h) * (state.aspectRatio === '9:16' ? 0.048 : 0.056))
-          );
-          const lineHeight = baseFontSize * 1.48;
-          const totalBlockH = lines.length * lineHeight;
-          const startY = h * 0.53 - totalBlockH / 2 + lineHeight / 2;
-
-          // Determine active line based on stanzaProgress
-          const activeLineIdx = state.isPlaying
-            ? Math.min(lines.length - 1, Math.floor(state.stanzaProgress * lines.length))
-            : -1;
-
-          lines.forEach((line, i) => {
-            const isCurrent = i === activeLineIdx;
-            const isPast = activeLineIdx > i;
-            ctx.font = `${isCurrent ? '700' : '400'} ${baseFontSize}px "PT Serif", Georgia, serif`;
-
-            if (isCurrent) {
-              ctx.shadowColor = hexToRgba(emo.primary, 0.75);
-              ctx.shadowBlur = 18;
-              ctx.fillStyle = '#ffffff';
-            } else if (isPast) {
-              ctx.shadowBlur = 0;
-              ctx.fillStyle = hexToRgba('#f1f5f9', 0.65);
-            } else {
-              ctx.shadowBlur = 0;
-              ctx.fillStyle = hexToRgba('#e2e8f0', state.isPlaying ? 0.42 : 0.9);
-            }
-
-            // Wrap long lines for prose
-            const maxW = w * 0.84;
-            const wrapped = wrapCanvasText(ctx, line, maxW);
-            const yOffset = startY + i * lineHeight;
-            if (wrapped.length === 1) {
-              ctx.fillText(wrapped[0], w * 0.5, yOffset);
-            } else {
-              wrapped.slice(0, 2).forEach((subLine, sIdx) => {
-                ctx.fillText(subLine, w * 0.5, yOffset + (sIdx - 0.5) * (baseFontSize * 1.15));
-              });
-            }
-          });
-          ctx.shadowBlur = 0;
-        }
-
-        animFrameId = requestAnimationFrame(drawVisualizer);
       }
 
       function wrapCanvasText(ctx, text, maxWidth) {
@@ -1516,76 +1239,285 @@
         return lines;
       }
 
-      // PDF & TXT Upload Handler
+      function drawVisualizer(ts) {
+        const canvas = el.canvas;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        const t = ts * 0.001;
+
+        const stanza = state.stanzas[state.activeIndex];
+        const emo = stanza ? EMOTIONS[stanza.emotionId] : EMOTIONS.sagynysh;
+
+        const freqCount = 48;
+        const freqData = new Uint8Array(freqCount);
+        let energy = 0.07;
+
+        if (analyser && state.isPlaying) {
+          const raw = new Uint8Array(analyser.frequencyBinCount);
+          analyser.getByteFrequencyData(raw);
+          let sum = 0;
+          for (let i = 0; i < freqCount; i++) {
+            const val = raw[i % raw.length] || 0;
+            freqData[i] = val;
+            sum += val;
+          }
+          energy = Math.min(1, sum / (freqCount * 140));
+        } else {
+          for (let i = 0; i < freqCount; i++) {
+            freqData[i] = (Math.sin(t * 1.4 + i * 0.25) * 0.5 + 0.5) * 24;
+          }
+        }
+
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+        bgGrad.addColorStop(0, emo.bgTop);
+        bgGrad.addColorStop(1, emo.bgBottom);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        const glowRadius = Math.max(w, h) * (0.42 + energy * 0.15);
+        const radGrad = ctx.createRadialGradient(w * 0.5, h * 0.5, 10, w * 0.5, h * 0.5, glowRadius);
+        radGrad.addColorStop(0, hexToRgba(emo.primary, 0.2 + energy * 0.14));
+        radGrad.addColorStop(0.55, hexToRgba(emo.secondary, 0.08));
+        radGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = radGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        particles.forEach((p) => {
+          p.x += p.vx * (1 + energy * 2);
+          p.y += p.vy * (1 + energy * 2);
+          if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); }
+          if (p.x < 0) p.x = 1;
+          if (p.x > 1) p.x = 0;
+          ctx.beginPath();
+          ctx.arc(p.x * w, p.y * h, p.r * (w / 900 + 0.6), 0, Math.PI * 2);
+          ctx.fillStyle = hexToRgba(emo.primary, p.alpha * (0.5 + energy));
+          ctx.fill();
+        });
+
+        if (state.visMode === 'wave') {
+          const baseY = h * 0.78;
+          for (let layer = 0; layer < 3; layer++) {
+            ctx.beginPath();
+            const ampScale = (1 - layer * 0.26) * (h * 0.11);
+            for (let x = 0; x <= w; x += 8) {
+              const norm = x / w;
+              const env = Math.sin(norm * Math.PI);
+              const fIdx = Math.floor(norm * (freqCount - 1));
+              const fVal = freqData[fIdx] / 255;
+              const y =
+                baseY +
+                Math.sin(norm * (5 + layer * 2) + t * (2.2 + layer * 0.6)) *
+                  ampScale *
+                  env *
+                  (0.28 + fVal * 1.15);
+              if (x === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = hexToRgba(layer === 0 ? emo.primary : emo.secondary, 0.7 - layer * 0.18);
+            ctx.lineWidth = (3 - layer * 0.7) * (w / 900 + 0.5);
+            ctx.stroke();
+          }
+        } else if (state.visMode === 'ring') {
+          const cx = w * 0.5;
+          const cy = h * 0.52;
+          const baseR = Math.min(w, h) * 0.28;
+          ctx.beginPath();
+          for (let i = 0; i <= freqCount; i++) {
+            const angle = (i / freqCount) * Math.PI * 2 - Math.PI / 2;
+            const val = freqData[i % freqCount] / 255;
+            const r = baseR + val * (Math.min(w, h) * 0.12);
+            const x = cx + Math.cos(angle) * r;
+            const y = cy + Math.sin(angle) * r;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = hexToRgba(emo.primary, 0.85);
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        } else if (state.visMode === 'bars') {
+          const barW = (w * 0.72) / freqCount;
+          const startX = w * 0.14;
+          const baseY = h * 0.85;
+          for (let i = 0; i < freqCount; i++) {
+            const val = freqData[i] / 255;
+            const barH = Math.max(4, val * h * 0.22);
+            const x = startX + i * barW;
+            const grad = ctx.createLinearGradient(0, baseY - barH, 0, baseY);
+            grad.addColorStop(0, emo.primary);
+            grad.addColorStop(1, hexToRgba(emo.secondary, 0.25));
+            ctx.fillStyle = grad;
+            ctx.fillRect(x, baseY - barH, Math.max(2, barW - 3), barH);
+          }
+        }
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        if (!stanza) {
+          const hSize = Math.max(18, Math.floor(Math.min(w, h) * 0.055));
+          ctx.font = `700 ${hSize}px "PT Serif", Georgia, serif`;
+          ctx.fillStyle = hexToRgba('#f8fafc', 0.88);
+          ctx.fillText('SazOqu', w * 0.5, h * 0.44);
+          const subSize = Math.max(12, Math.floor(Math.min(w, h) * 0.032));
+          ctx.font = `400 ${subSize}px Inter, sans-serif`;
+          ctx.fillStyle = hexToRgba('#cbd5e1', 0.65);
+          ctx.fillText('Өз өлеңіңізді қойыңыз немесе PDF жүктеңіз', w * 0.5, h * 0.54);
+        } else {
+          if (state.title) {
+            const titleSize = Math.max(12, Math.floor(Math.min(w, h) * 0.028));
+            ctx.font = `600 ${titleSize}px Inter, sans-serif`;
+            ctx.fillStyle = hexToRgba('#f8fafc', 0.55);
+            ctx.fillText(state.title, w * 0.5, h * 0.24);
+          }
+
+          const lines = stanza.lines;
+          const baseFontSize = Math.max(
+            16,
+            Math.floor(Math.min(w, h) * (state.aspectRatio === '9:16' ? 0.046 : 0.052))
+          );
+          const lineHeight = baseFontSize * 1.46;
+          const totalBlockH = lines.length * lineHeight;
+          const startY = h * 0.52 - totalBlockH / 2 + lineHeight / 2;
+
+          const activeLineIdx = state.isPlaying
+            ? Math.min(lines.length - 1, Math.floor(state.stanzaProgress * lines.length))
+            : -1;
+
+          lines.forEach((line, i) => {
+            const isCurrent = i === activeLineIdx;
+            const isPast = activeLineIdx > i;
+            ctx.font = `${isCurrent ? '700' : '400'} ${baseFontSize}px "PT Serif", Georgia, serif`;
+
+            if (isCurrent) {
+              ctx.shadowColor = hexToRgba(emo.primary, 0.75);
+              ctx.shadowBlur = 18;
+              ctx.fillStyle = '#ffffff';
+            } else if (isPast) {
+              ctx.shadowBlur = 0;
+              ctx.fillStyle = hexToRgba('#f1f5f9', 0.65);
+            } else {
+              ctx.shadowBlur = 0;
+              ctx.fillStyle = hexToRgba('#e2e8f0', state.isPlaying ? 0.42 : 0.92);
+            }
+
+            const wrapped = wrapCanvasText(ctx, line, w * 0.84);
+            const yOffset = startY + i * lineHeight;
+            if (wrapped.length === 1) {
+              ctx.fillText(wrapped[0], w * 0.5, yOffset);
+            } else {
+              wrapped.slice(0, 2).forEach((subLine, sIdx) => {
+                ctx.fillText(subLine, w * 0.5, yOffset + (sIdx - 0.5) * (baseFontSize * 1.15));
+              });
+            }
+          });
+          ctx.shadowBlur = 0;
+        }
+
+        animFrameId = requestAnimationFrame(drawVisualizer);
+      }
+
       async function handleFileUpload(file) {
         if (!file) return;
         el.fileStatusText.textContent = `Жүктелуде: ${file.name}`;
-
         try {
           let extracted = '';
           if (file.name.toLowerCase().endsWith('.txt')) {
             extracted = await file.text();
           } else if (file.name.toLowerCase().endsWith('.pdf')) {
-            if (!window.pdfjsLib) {
-              throw new Error('PDF кітапханасы жүктелмеді');
-            }
+            if (!window.pdfjsLib) throw new Error('PDF кітапханасы жүктелмеді');
             const arrayBuffer = await file.arrayBuffer();
             const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-            const maxPages = Math.min(pdf.numPages, 15);
+            const maxPages = Math.min(pdf.numPages, 20);
             const pageTexts = [];
             for (let p = 1; p <= maxPages; p++) {
               const page = await pdf.getPage(p);
               const content = await page.getTextContent();
-              const pageStr = content.items.map((item) => item.str).join(' ');
-              pageTexts.push(pageStr.trim());
+              pageTexts.push(content.items.map((item) => item.str).join(' ').trim());
             }
             extracted = pageTexts.filter(Boolean).join('\n\n');
           } else {
-            throw new Error('Тек PDF немесе TXT файлдарын таңдаңыз');
+            throw new Error('Тек PDF немесе TXT таңдаңыз');
           }
+          if (!extracted.trim()) throw new Error('Файлдан мәтін табылмады');
 
-          if (!extracted.trim()) {
-            throw new Error('Файлдан мәтін табылмады (сканерленген PDF болуы мүмкін)');
-          }
-
-          state.title = file.name.replace(/\.(pdf|txt)$/i, '');
-          state.rawText = extracted.trim();
-          el.workTitleInput.value = state.title;
-          el.kazakhTextInput.value = state.rawText;
-          updateCharCount();
-          runAnalysisAndSwitch(true);
+          el.workTitleInput.value = file.name.replace(/\.(pdf|txt)$/i, '');
+          el.kazakhTextInput.value = extracted.trim();
+          syncTextImmediately(true);
           el.fileStatusText.textContent = `Жүктелді: ${file.name}`;
-          showToast('Файл сәтті оқылды', 'info');
         } catch (err) {
-          el.fileStatusText.textContent = err.message || 'Файлды оқу мүмкін болмады';
+          el.fileStatusText.textContent = err.message || 'Файлды оқу қатесі';
           showToast(err.message || 'Файлды оқу қатесі', 'error');
         }
       }
 
-      // Video Recording (Canvas captureStream)
+      async function handleDownloadAudio() {
+        syncTextImmediately(false);
+        if (!state.stanzas.length) {
+          showToast('Алдымен өлеңіңізді қойыңыз немесе PDF жүктеңіз', 'error');
+          return;
+        }
+
+        try {
+          let voiceUrl = lastGeneratedAudioUrl;
+          if (!voiceUrl) {
+            showToast('Аудио дайындалуда...', 'info');
+            voiceUrl = await fetchWholePoemAudio(0);
+            lastGeneratedAudioUrl = voiceUrl;
+          }
+
+          let finalUrl = voiceUrl;
+          let shouldRevoke = false;
+
+          if (state.mixAmbientOnDownload) {
+            showToast('Фондық әуен қосылуда...', 'info');
+            const mixedBlob = await mixVoiceWithAmbientWav(voiceUrl);
+            finalUrl = URL.createObjectURL(mixedBlob);
+            shouldRevoke = true;
+          }
+
+          const rawTitle = el.workTitleInput.value.trim() || state.title || 'sazoqu_audio';
+          const safeName =
+            rawTitle
+              .toLowerCase()
+              .replace(/[^a-z0-9а-яәіңғүұқөһ]+/gi, '_')
+              .replace(/^_|_$/g, '')
+              .slice(0, 42) || 'sazoqu_audio';
+
+          const a = document.createElement('a');
+          a.href = finalUrl;
+          a.download = `${safeName}.wav`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          if (shouldRevoke) setTimeout(() => URL.revokeObjectURL(finalUrl), 3000);
+          showToast(
+            state.mixAmbientOnDownload ? 'Аудио фондық әуенмен жүктелді' : 'Таза дауыс (WAV) жүктелді',
+            'info'
+          );
+        } catch (err) {
+          showToast('Аудионы жүктеу мүмкін болмады', 'error');
+        }
+      }
+
       function toggleVideoRecording() {
         if (state.isRecording) {
-          if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-            mediaRecorder.stop();
-          }
+          if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
           state.isRecording = false;
           el.recordBtnLabel.textContent = 'Бейне жазу';
           el.btnRecordVideo.classList.remove('bg-rose-500/25', 'border-rose-400/50', 'text-rose-200');
           return;
         }
-
         if (!el.canvas.captureStream || typeof MediaRecorder === 'undefined') {
           showToast('Бұл браузер бейне жазуды қолдамайды', 'error');
           return;
         }
-
         try {
           const stream = el.canvas.captureStream(30);
           recordedChunks = [];
           mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
-          mediaRecorder.ondataavailable = (e) => {
-            if (e.data && e.data.size > 0) recordedChunks.push(e.data);
-          };
+          mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
           mediaRecorder.onstop = () => {
             const blob = new Blob(recordedChunks, { type: 'video/webm' });
             const url = URL.createObjectURL(blob);
@@ -1600,68 +1532,35 @@
           };
           mediaRecorder.start();
           state.isRecording = true;
-          el.recordBtnLabel.textContent = 'Жазуды тоқтату';
+          el.recordBtnLabel.textContent = 'Тоқтату';
           el.btnRecordVideo.classList.add('bg-rose-500/25', 'border-rose-400/50', 'text-rose-200');
-          showToast('Бейне жазу басталды', 'info');
           if (!state.isPlaying) startPlayback();
         } catch (err) {
           showToast('Бейне жазуды іске қосу мүмкін болмады', 'error');
         }
       }
 
-      // Tab Switching
       function switchTab(tab) {
         if (tab === 'text') {
           el.panelText.classList.remove('hidden');
           el.panelDirector.classList.add('hidden');
           el.panelDirector.classList.remove('flex');
-          el.tabBtnText.className =
-            'flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition bg-amber-400/15 text-amber-200 border border-amber-400/30 flex items-center justify-center gap-1.5';
-          el.tabBtnDirector.className =
-            'flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-slate-200 border border-transparent flex items-center justify-center gap-1.5';
+          el.tabBtnText.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition bg-amber-400/15 text-amber-200 border border-amber-400/30 flex items-center justify-center gap-1.5';
+          el.tabBtnDirector.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-slate-200 border border-transparent flex items-center justify-center gap-1.5';
         } else {
+          syncTextImmediately(false);
           el.panelText.classList.add('hidden');
           el.panelDirector.classList.remove('hidden');
           el.panelDirector.classList.add('flex');
-          el.tabBtnDirector.className =
-            'flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition bg-amber-400/15 text-amber-200 border border-amber-400/30 flex items-center justify-center gap-1.5';
-          el.tabBtnText.className =
-            'flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-slate-200 border border-transparent flex items-center justify-center gap-1.5';
+          el.tabBtnDirector.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition bg-amber-400/15 text-amber-200 border border-amber-400/30 flex items-center justify-center gap-1.5';
+          el.tabBtnText.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-slate-200 border border-transparent flex items-center justify-center gap-1.5';
         }
       }
 
-      function updateCharCount() {
-        el.charCountLabel.textContent = `${el.kazakhTextInput.value.length} таңба`;
-      }
-
-      function runAnalysisAndSwitch(goToDirector) {
-        stopPlayback();
-        state.title = el.workTitleInput.value.trim() || 'Қазақша шығарма';
-        state.rawText = el.kazakhTextInput.value;
-        state.stanzas = analyzeTextToStanzas(state.rawText);
-        state.activeIndex = 0;
-        renderStanzaList();
-        updateStageHud();
-        if (goToDirector && state.stanzas.length) {
-          switchTab('director');
-          showToast(`${state.stanzas.length} шумаққа эмоция тағайындалды`, 'info');
-        }
-      }
-
-      // Bind Event Listeners
+      // Bindings
       el.tabBtnText.addEventListener('click', () => switchTab('text'));
       el.tabBtnDirector.addEventListener('click', () => switchTab('director'));
-
-      document.querySelectorAll('.preset-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const preset = PRESETS[btn.dataset.preset];
-          if (!preset) return;
-          el.workTitleInput.value = preset.title;
-          el.kazakhTextInput.value = preset.text;
-          updateCharCount();
-          runAnalysisAndSwitch(true);
-        });
-      });
+      el.btnOpenDirector.addEventListener('click', () => switchTab('director'));
 
       el.fileInput.addEventListener('change', (e) => {
         if (e.target.files && e.target.files[0]) {
@@ -1671,18 +1570,33 @@
       });
 
       el.kazakhTextInput.addEventListener('input', () => {
-        updateCharCount();
+        el.charCountLabel.textContent = `${el.kazakhTextInput.value.length} таңба`;
         if (textSyncTimer) clearTimeout(textSyncTimer);
-        textSyncTimer = setTimeout(() => {
-          if (!state.isPlaying) syncTextIfChanged();
-        }, 300);
+        textSyncTimer = setTimeout(() => syncTextImmediately(false), 180);
       });
+
+      el.kazakhTextInput.addEventListener('paste', () => {
+        setTimeout(() => syncTextImmediately(true), 50);
+      });
+
       el.workTitleInput.addEventListener('input', () => {
         state.title = el.workTitleInput.value.trim();
       });
 
-      el.btnAnalyzeText.addEventListener('click', () => runAnalysisAndSwitch(true));
-      el.btnReanalyze.addEventListener('click', () => runAnalysisAndSwitch(false));
+      el.btnClearText.addEventListener('click', () => {
+        el.kazakhTextInput.value = '';
+        el.workTitleInput.value = '';
+        syncTextImmediately(false);
+      });
+
+      el.geminiQuickVoice.value = state.geminiVoice;
+      el.geminiQuickVoice.addEventListener('change', () => {
+        state.geminiVoice = el.geminiQuickVoice.value;
+        lastGeneratedAudioUrl = null;
+        try { localStorage.setItem('sazoqu_gemini_voice', state.geminiVoice); } catch (e) {}
+        updateStageHud();
+        showToast(`${state.geminiVoice} дауысы таңдалды`, 'info');
+      });
 
       document.querySelectorAll('.vismode-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -1718,14 +1632,9 @@
         if (state.isPlaying) pausePlayback();
         else startPlayback();
       });
-
       el.btnStop.addEventListener('click', stopPlayback);
-      el.btnPrevStanza.addEventListener('click', () => {
-        selectStanza(Math.max(0, state.activeIndex - 1), state.isPlaying);
-      });
-      el.btnNextStanza.addEventListener('click', () => {
-        selectStanza(Math.min(state.stanzas.length - 1, state.activeIndex + 1), state.isPlaying);
-      });
+      el.btnPrevStanza.addEventListener('click', () => selectStanza(Math.max(0, state.activeIndex - 1), state.isPlaying));
+      el.btnNextStanza.addEventListener('click', () => selectStanza(Math.min(state.stanzas.length - 1, state.activeIndex + 1), state.isPlaying));
 
       el.progressBarTrack.addEventListener('click', (e) => {
         if (!state.stanzas.length) return;
@@ -1743,91 +1652,31 @@
         }
       });
 
+      el.toggleMixAmbient.addEventListener('change', () => {
+        state.mixAmbientOnDownload = el.toggleMixAmbient.checked;
+      });
       el.toggleEcoBatch.addEventListener('change', () => {
         state.ecoBatch = el.toggleEcoBatch.checked;
       });
-
-      el.toggleVoice.addEventListener('change', () => {
-        state.voiceEnabled = el.toggleVoice.checked;
-        if (!state.voiceEnabled && 'speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-        }
-      });
-
       el.btnToggleAmbient.addEventListener('click', () => {
         state.ambientEnabled = !state.ambientEnabled;
         if (ambientGain && audioCtx) {
-          ambientGain.gain.setTargetAtTime(
-            state.ambientEnabled ? state.ambientVolume * 0.35 : 0,
-            audioCtx.currentTime,
-            0.1
-          );
+          ambientGain.gain.setTargetAtTime(state.ambientEnabled ? state.ambientVolume * 0.32 : 0, audioCtx.currentTime, 0.1);
         }
         el.btnToggleAmbient.classList.toggle('opacity-40', !state.ambientEnabled);
       });
-
       el.ambientVolumeSlider.addEventListener('input', () => {
         state.ambientVolume = Number(el.ambientVolumeSlider.value) / 100;
         if (ambientGain && audioCtx && state.ambientEnabled) {
-          ambientGain.gain.setTargetAtTime(state.ambientVolume * 0.35, audioCtx.currentTime, 0.08);
+          ambientGain.gain.setTargetAtTime(state.ambientVolume * 0.32, audioCtx.currentTime, 0.08);
         }
       });
-
-      el.geminiQuickVoice.value = state.geminiVoice || 'Charon';
-      el.geminiQuickVoice.addEventListener('change', () => {
-        state.geminiVoice = el.geminiQuickVoice.value;
-        try { localStorage.setItem('sazoqu_gemini_voice', state.geminiVoice); } catch (e) {}
-        updateStageHud();
-        showToast(`${state.geminiVoice} дауысы таңдалды`, 'info');
-      });
-
-      async function handleDownloadAudio() {
-        syncTextIfChanged();
-        if (!state.stanzas.length) {
-          showToast('Алдымен қазақша мәтін енгізіңіз', 'error');
-          return;
-        }
-
-        let targetUrl = lastGeneratedAudioUrl;
-        let ext = 'wav';
-
-        try {
-          if (!targetUrl) {
-            showToast('Толық аудио (WAV) дайындалуда...', 'info');
-            targetUrl = await fetchGeminiWholePoemAudio(0);
-            lastGeneratedAudioUrl = targetUrl;
-            lastGeneratedAudioExt = 'wav';
-          }
-
-          const safeName = (state.title || 'sazoqu_audio')
-            .toLowerCase()
-            .replace(/[^a-z0-9а-яәіңғүұқөһ]+/gi, '_')
-            .replace(/^_|_$/g, '')
-            .slice(0, 40) || 'sazoqu_audio';
-
-          const a = document.createElement('a');
-          a.href = targetUrl;
-          a.download = `${safeName}.${ext}`;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          showToast(`Аудио (.${ext}) жүктелді`, 'info');
-        } catch (err) {
-          showToast('Аудионы жүктеу мүмкін болмады, API лимитін тексеріңіз', 'error');
-        }
-      }
 
       el.btnDownloadAudio.addEventListener('click', handleDownloadAudio);
       el.btnRecordVideo.addEventListener('click', toggleVideoRecording);
-
       window.addEventListener('resize', resizeCanvas);
 
-      // Initialize App
       window.addEventListener('load', () => {
-        el.workTitleInput.value = state.title;
-        el.kazakhTextInput.value = state.rawText;
-        updateCharCount();
-        state.stanzas = analyzeTextToStanzas(state.rawText);
         renderStanzaList();
         updateStageHud();
         resizeCanvas();

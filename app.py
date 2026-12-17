@@ -1,37 +1,77 @@
 import base64
+import json
 import os
 import re
 import struct
-import urllib.request
 import urllib.error
-import json
+import urllib.request
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 
-app = FastAPI(title="SazOqu Gemini TTS")
+app = FastAPI(title="SazOqu Kazakh Poetic TTS")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-EMOTION_STYLES = {
-    "sagynysh": "Read in pure native Kazakh with no foreign accent, slowly, softly, and with deep poetic longing and melancholy.",
-    "zhiger": "Read in pure native Kazakh with no foreign accent, with strong, passionate, inspiring orator energy and clear emphasis.",
-    "naziktik": "Read in pure native Kazakh with no foreign accent, warmly, gently, and tenderly like lyrical love poetry.",
-    "sybyr": "Read in pure native Kazakh with no foreign accent, in a quiet, intimate, hushed whisper with calm poetic pauses.",
-    "teren_oi": "Read in pure native Kazakh with no foreign accent, calmly, deeply, and thoughtfully with philosophical weight.",
-    "quanysh": "Read in pure native Kazakh with no foreign accent, brightly, warmly, and joyfully with uplifting rhythm.",
+VOICE_PERSONAS = {
+    "Charon": "You are a deeply resonant, soulful male Kazakh stage poetry reciter (көркемсөз шебері).",
+    "Fenrir": "You are a mature, dramatic, grounded male Kazakh narrator with rich baritone gravity.",
+    "Puck": "You are an expressive, passionate young male Kazakh reciter with vivid emotional clarity.",
+    "Sulafat": "You are a warm, tender, heartfelt female Kazakh poetry reciter with gentle lyrical depth.",
+    "Kore": "You are a clear, poised, deeply expressive female Kazakh narrator and literary reader.",
+    "Aoede": "You are a calm, intimate, reflective female Kazakh reciter with soft poetic phrasing.",
 }
 
-ALLOWED_VOICES = {"Charon", "Puck", "Sulafat", "Kore"}
+EMOTION_STYLES = {
+    "sagynysh": (
+        "Deliver in pure, authentic native Kazakh with zero foreign accent. "
+        "Tone: deep longing, tender grief, and heartfelt melancholy. "
+        "Speak unhurriedly, savoring every Kazakh syllable clearly without swallowing word endings. "
+        "Use natural human breaths, gentle pauses at commas and ellipses, and lingering silence between stanzas."
+    ),
+    "zhiger": (
+        "Deliver in pure, authentic native Kazakh with zero foreign accent. "
+        "Tone: passionate, proud, inspiring, and resolute. "
+        "Use crisp articulation, dynamic vocal rise on key words and exclamations, and confident poetic rhythm."
+    ),
+    "naziktik": (
+        "Deliver in pure, authentic native Kazakh with zero foreign accent. "
+        "Tone: warm, affectionate, soft, and lyrical like intimate love poetry. "
+        "Let the voice flow smoothly with gentle warmth, soft breaths, and delicate pauses at line endings."
+    ),
+    "sybyr": (
+        "Deliver in pure, authentic native Kazakh with zero foreign accent. "
+        "Tone: quiet, hushed, intimate near-whisper, deeply atmospheric and reflective. "
+        "Keep the pace slow and unhurried with soft breaths and meaningful pauses."
+    ),
+    "teren_oi": (
+        "Deliver in pure, authentic native Kazakh with zero foreign accent. "
+        "Tone: calm, philosophical, weighty, and deeply thoughtful. "
+        "Articulate every word cleanly, lift intonation naturally on rhetorical questions, and leave deliberate pauses for reflection."
+    ),
+    "quanysh": (
+        "Deliver in pure, authentic native Kazakh with zero foreign accent. "
+        "Tone: bright, uplifting, warm, and genuinely joyful. "
+        "Read with lively natural cadence, clear smiles in the voice, and expressive poetic flow."
+    ),
+}
+
+ARTICULATION_RULES = (
+    "Pronounce all Kazakh letters (ә, і, ң, ғ, ү, ұ, қ, ө, һ) naturally and distinctly. "
+    "Never rush or slur emotional words. Follow punctuation carefully: brief breath at line breaks, "
+    "longer emotional pause at ellipses (...) and between stanzas, natural rising inflection on questions (?), "
+    "and heartfelt emphasis on climactic lines."
+)
 
 
 class TtsRequest(BaseModel):
     text: str
     voice: str = "Charon"
     emotion: str = "teren_oi"
-    rate: float = 0.92
+    rate: float = 0.90
     model: str = "gemini-3.8-flash-tts"
     multi_stanza: bool = False
+    stanza_emotions: list = []
 
 
 def wrap_pcm_as_wav(pcm_bytes: bytes, sample_rate: int = 24000) -> bytes:
@@ -87,7 +127,7 @@ def call_gemini_tts(api_key: str, model: str, text: str, style: str, voice: str)
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=90) as resp:
+    with urllib.request.urlopen(req, timeout=110) as resp:
         data = json.loads(resp.read().decode("utf-8"))
 
     parts = (
@@ -97,7 +137,7 @@ def call_gemini_tts(api_key: str, model: str, text: str, style: str, voice: str)
     )
     audio_part = next((p for p in parts if "inlineData" in p and p["inlineData"].get("data")), None)
     if not audio_part:
-        raise RuntimeError("Gemini аудио қайтармады")
+        raise RuntimeError("Аудио қайтарылмады")
 
     mime = (audio_part["inlineData"].get("mimeType") or "audio/wav").lower()
     raw_bytes = base64.b64decode(audio_part["inlineData"]["data"])
@@ -129,39 +169,55 @@ async def synthesize_gemini(req: TtsRequest):
     if not api_key:
         raise HTTPException(
             status_code=500,
-            detail="Render баптауында GEMINI_API_KEY қосылмаған",
+            detail="Render Environment ішінде GEMINI_API_KEY қосылмаған",
         )
 
     text = (req.text or "").strip()
     if not text:
         raise HTTPException(status_code=400, detail="Мәтін бос")
 
-    voice = req.voice if req.voice in ALLOWED_VOICES else "Charon"
+    voice = req.voice if req.voice in VOICE_PERSONAS else "Charon"
+    persona = VOICE_PERSONAS[voice]
     base_style = EMOTION_STYLES.get(req.emotion, EMOTION_STYLES["teren_oi"])
-    pace_hint = (
-        " Pace: slow and measured."
-        if req.rate < 0.88
-        else " Pace: energetic."
-        if req.rate > 1.05
-        else ""
-    )
-    stanza_hint = (
-        " Pause naturally between stanzas and shift emotional tone to match the meaning of each Kazakh stanza."
-        if req.multi_stanza
-        else ""
-    )
-    style = base_style + stanza_hint + pace_hint
 
-    primary_model = req.model if req.model in ("gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts") else "gemini-3.8-flash-tts"
-    alt_model = "gemini-3.8-flash-lite-tts" if primary_model == "gemini-3.8-flash-tts" else "gemini-3.8-flash-tts"
+    pace_hint = (
+        " Overall pacing: slow, unhurried, and deeply expressive."
+        if req.rate < 0.88
+        else " Overall pacing: lively, energetic, and strong."
+        if req.rate > 1.05
+        else " Overall pacing: natural, measured poetic cadence."
+    )
+
+    stanza_arc = ""
+    if req.multi_stanza:
+        stanza_arc = (
+            " This is a multi-stanza Kazakh work: shift your emotional tone, volume, and breath organically "
+            "from stanza to stanza to match the inner meaning of each stanza, pausing calmly between stanzas."
+        )
+        if req.stanza_emotions:
+            arc_desc = ", ".join(str(x) for x in req.stanza_emotions[:24])
+            stanza_arc += f" Emotional progression across stanzas: {arc_desc}."
+
+    full_style = f"{persona} {base_style} {ARTICULATION_RULES}{stanza_arc}{pace_hint}"
+
+    primary_model = (
+        req.model
+        if req.model in ("gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts")
+        else "gemini-3.8-flash-tts"
+    )
+    alt_model = (
+        "gemini-3.8-flash-lite-tts"
+        if primary_model == "gemini-3.8-flash-tts"
+        else "gemini-3.8-flash-tts"
+    )
 
     try:
-        audio_bytes, mime = call_gemini_tts(api_key, primary_model, text, style, voice)
+        audio_bytes, mime = call_gemini_tts(api_key, primary_model, text, full_style, voice)
         return Response(content=audio_bytes, media_type=mime)
     except urllib.error.HTTPError as err:
         if err.code == 429:
             try:
-                audio_bytes, mime = call_gemini_tts(api_key, alt_model, text, style, voice)
+                audio_bytes, mime = call_gemini_tts(api_key, alt_model, text, full_style, voice)
                 return Response(content=audio_bytes, media_type=mime)
             except urllib.error.HTTPError as err2:
                 raise HTTPException(status_code=err2.code, detail=f"Gemini HTTP {err2.code}")

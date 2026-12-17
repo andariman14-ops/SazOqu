@@ -1,3 +1,3 @@
-# SazOqu (Gemini 3.8 TTS)
+# SazOqu
 
-Render Environment ішіне `GEMINI_API_KEY` айнымалысын бір рет қоссаңыз жеткілікті.
+Қазақша мәнерлеп оқу және аудиовизуализация қосымшасы (Google AI Gemini 3.8 TTS).
