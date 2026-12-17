@@ -96,6 +96,11 @@
           </optgroup>
         </select>
 
+        <select id="speedModelSelect" aria-label="Жылдамдық режимі" class="px-2 py-1.5 rounded-lg text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/15 text-sky-200 focus:outline-none focus:border-amber-400/60 transition cursor-pointer">
+          <option value="gemini-3.8-flash-lite-tts" class="bg-slate-900 text-white">Жылдам</option>
+          <option value="gemini-3.8-flash-tts" class="bg-slate-900 text-white">Сапалы</option>
+        </select>
+
         <button id="btnDownloadAudio" type="button" title="Аудионы жүктеп алу" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-400/15 hover:bg-emerald-400/25 border border-emerald-400/30 text-emerald-200 transition">
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
           <span id="downloadAudioLabel" class="hidden sm:inline">Аудио жүктеу</span>
@@ -307,6 +312,22 @@
     </section>
   </main>
 
+  <!-- Limit Reset Notice Modal -->
+  <div id="limitModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-panel rounded-2xl max-w-sm w-full p-5 border border-amber-400/35 shadow-2xl flex flex-col gap-3.5 text-center">
+      <div class="w-11 h-11 rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center mx-auto">
+        <i data-lucide="clock" class="w-6 h-6 text-amber-300"></i>
+      </div>
+      <h3 class="text-sm font-bold text-white">Тегін лимит уақытша толды</h3>
+      <p id="limitModalMessage" class="text-xs text-slate-200 leading-relaxed">
+        Күндік лимит Алматы уақытымен 13:00 шамасында жаңарады.
+      </p>
+      <button id="btnCloseLimitModal" type="button" class="w-full py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-xs transition">
+        Түсінікті
+      </button>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-[90vw] max-w-sm"></div>
 
@@ -420,6 +441,7 @@
         ambientVolume: 0.40,
         stanzaProgress: 0,
         geminiVoice: 'Charon',
+        geminiModel: 'gemini-3.8-flash-lite-tts',
         isRecording: false
       };
 
@@ -430,6 +452,7 @@
 
       const el = {
         geminiQuickVoice: document.getElementById('geminiQuickVoice'),
+        speedModelSelect: document.getElementById('speedModelSelect'),
         btnDownloadAudio: document.getElementById('btnDownloadAudio'),
         downloadAudioLabel: document.getElementById('downloadAudioLabel'),
         btnRecordVideo: document.getElementById('btnRecordVideo'),
@@ -471,6 +494,9 @@
         bgMusicInput: document.getElementById('bgMusicInput'),
         bgMusicLabel: document.getElementById('bgMusicLabel'),
         btnClearBgMusic: document.getElementById('btnClearBgMusic'),
+        limitModal: document.getElementById('limitModal'),
+        limitModalMessage: document.getElementById('limitModalMessage'),
+        btnCloseLimitModal: document.getElementById('btnCloseLimitModal'),
         toastContainer: document.getElementById('toastContainer')
       };
 
@@ -502,6 +528,16 @@
         vy: -0.0002 - Math.random() * 0.0005,
         alpha: 0.2 + Math.random() * 0.5
       }));
+
+      function showLimitModal(serverMsg) {
+        const cleanMsg =
+          serverMsg && !serverMsg.startsWith('HTTP ')
+            ? serverMsg
+            : 'Күндік тегін лимит толды. Лимит Алматы уақытымен шамамен 13:00 кезінде өзі жаңарады.';
+        el.limitModalMessage.textContent = cleanMsg;
+        el.limitModal.classList.remove('hidden');
+        el.limitModal.classList.add('flex');
+      }
 
       function showToast(message, type) {
         const toast = document.createElement('div');
@@ -884,7 +920,7 @@
             voice: state.geminiVoice || 'Charon',
             emotion: emotionId || 'teren_oi',
             rate: rate || 0.90,
-            model: 'gemini-3.8-flash-tts',
+            model: state.geminiModel || 'gemini-3.8-flash-lite-tts',
             multi_stanza: Boolean(multiStanza),
             stanza_emotions: stanzaEmotions || []
           })
@@ -904,7 +940,7 @@
       }
 
       function getStanzaCacheKey(stanza) {
-        return `g|${state.geminiVoice}|${stanza.emotionId}|${stanza.rate.toFixed(2)}|${stanza.text}`;
+        return `g|${state.geminiModel}|${state.geminiVoice}|${stanza.emotionId}|${stanza.rate.toFixed(2)}|${stanza.text}`;
       }
 
       async function fetchSingleStanzaAudio(stanza) {
@@ -914,7 +950,12 @@
 
         const task = (async () => {
           try {
-            const url = await callServerGeminiTts(stanza.text, stanza.emotionId, stanza.rate, false, []);
+            let spokenText = stanza.text;
+            const titleTrim = (el.workTitleInput.value || '').trim();
+            if (state.stanzas[0] === stanza && titleTrim && !spokenText.toLowerCase().startsWith(titleTrim.toLowerCase())) {
+              spokenText = titleTrim + '...\n\n' + spokenText;
+            }
+            const url = await callServerGeminiTts(spokenText, stanza.emotionId, stanza.rate, false, []);
             audioBlobCache.set(key, url);
             return url;
           } finally {
@@ -928,9 +969,13 @@
       async function fetchWholePoemAudio(startIndex) {
         const slice = state.stanzas.slice(startIndex);
         const first = slice[0];
-        const combinedText = slice.map((st) => st.text).join('\n\n');
+        const titleTrim = (el.workTitleInput.value || '').trim();
+        let combinedText = slice.map((st) => st.text).join('\n\n');
+        if (startIndex === 0 && titleTrim && !combinedText.toLowerCase().startsWith(titleTrim.toLowerCase())) {
+          combinedText = titleTrim + '...\n\n' + combinedText;
+        }
         const emotionsArc = slice.map((st) => (EMOTIONS[st.emotionId] ? EMOTIONS[st.emotionId].name : 'Терең ой'));
-        const key = `g_whole|${state.geminiVoice}|${emotionsArc.join(',')}|${first.rate.toFixed(2)}|${combinedText}`;
+        const key = `g_whole|${state.geminiModel}|${state.geminiVoice}|${emotionsArc.join(',')}|${first.rate.toFixed(2)}|${combinedText}`;
         if (audioBlobCache.has(key)) return audioBlobCache.get(key);
         if (pendingFetches.has(key)) return pendingFetches.get(key);
 
@@ -1255,7 +1300,7 @@
           stopPlayback();
           const msg = (err && err.message) ? err.message : '';
           if ((err && err.status === 429) || msg.includes('429')) {
-            showToast('Google AI бүгінгі тегін лимиті толды', 'error');
+            showLimitModal(msg);
           } else {
             showToast(`Оқу қатесі: ${msg.slice(0, 60) || 'байланыс жоқ'}`, 'error');
           }
@@ -1605,7 +1650,12 @@
             'info'
           );
         } catch (err) {
-          showToast('Аудионы жүктеу мүмкін болмады', 'error');
+          const msg = (err && err.message) ? err.message : '';
+          if ((err && err.status === 429) || msg.includes('429')) {
+            showLimitModal(msg);
+          } else {
+            showToast('Аудионы жүктеу мүмкін болмады', 'error');
+          }
         }
       }
 
@@ -1695,6 +1745,14 @@
         el.kazakhTextInput.value = '';
         el.workTitleInput.value = '';
         syncTextImmediately(false);
+      });
+
+      el.speedModelSelect.value = state.geminiModel;
+      el.speedModelSelect.addEventListener('change', () => {
+        state.geminiModel = el.speedModelSelect.value;
+        lastGeneratedAudioUrl = null;
+        updateStageHud();
+        showToast(state.geminiModel.includes('lite') ? 'Жылдам режим қосылды' : 'Сапалы режим қосылды', 'info');
       });
 
       el.geminiQuickVoice.value = state.geminiVoice;
@@ -1808,6 +1866,17 @@
 
       el.btnDownloadAudio.addEventListener('click', handleDownloadAudio);
       el.btnRecordVideo.addEventListener('click', toggleVideoRecording);
+      el.btnCloseLimitModal.addEventListener('click', () => {
+        el.limitModal.classList.add('hidden');
+        el.limitModal.classList.remove('flex');
+      });
+      el.limitModal.addEventListener('click', (e) => {
+        if (e.target === el.limitModal) {
+          el.limitModal.classList.add('hidden');
+          el.limitModal.classList.remove('flex');
+        }
+      });
+
       window.addEventListener('resize', resizeCanvas);
 
       window.addEventListener('load', () => {
