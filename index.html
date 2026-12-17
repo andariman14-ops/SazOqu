@@ -96,11 +96,6 @@
           </optgroup>
         </select>
 
-        <select id="speedModelSelect" aria-label="Жылдамдық режимі" class="px-2 py-1.5 rounded-lg text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/15 text-sky-200 focus:outline-none focus:border-amber-400/60 transition cursor-pointer">
-          <option value="gemini-3.8-flash-lite-tts" class="bg-slate-900 text-white">Жылдам</option>
-          <option value="gemini-3.8-flash-tts" class="bg-slate-900 text-white">Сапалы</option>
-        </select>
-
         <button id="btnDownloadAudio" type="button" title="Аудионы жүктеп алу" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-400/15 hover:bg-emerald-400/25 border border-emerald-400/30 text-emerald-200 transition">
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
           <span id="downloadAudioLabel" class="hidden sm:inline">Аудио жүктеу</span>
@@ -441,7 +436,6 @@
         ambientVolume: 0.40,
         stanzaProgress: 0,
         geminiVoice: 'Charon',
-        geminiModel: 'gemini-3.8-flash-lite-tts',
         isRecording: false
       };
 
@@ -452,7 +446,6 @@
 
       const el = {
         geminiQuickVoice: document.getElementById('geminiQuickVoice'),
-        speedModelSelect: document.getElementById('speedModelSelect'),
         btnDownloadAudio: document.getElementById('btnDownloadAudio'),
         downloadAudioLabel: document.getElementById('downloadAudioLabel'),
         btnRecordVideo: document.getElementById('btnRecordVideo'),
@@ -920,7 +913,6 @@
             voice: state.geminiVoice || 'Charon',
             emotion: emotionId || 'teren_oi',
             rate: rate || 0.90,
-            model: state.geminiModel || 'gemini-3.8-flash-lite-tts',
             multi_stanza: Boolean(multiStanza),
             stanza_emotions: stanzaEmotions || []
           })
@@ -940,7 +932,7 @@
       }
 
       function getStanzaCacheKey(stanza) {
-        return `g|${state.geminiModel}|${state.geminiVoice}|${stanza.emotionId}|${stanza.rate.toFixed(2)}|${stanza.text}`;
+        return `g|${state.geminiVoice}|${stanza.emotionId}|${stanza.rate.toFixed(2)}|${stanza.text}`;
       }
 
       async function fetchSingleStanzaAudio(stanza) {
@@ -975,7 +967,7 @@
           combinedText = titleTrim + '...\n\n' + combinedText;
         }
         const emotionsArc = slice.map((st) => (EMOTIONS[st.emotionId] ? EMOTIONS[st.emotionId].name : 'Терең ой'));
-        const key = `g_whole|${state.geminiModel}|${state.geminiVoice}|${emotionsArc.join(',')}|${first.rate.toFixed(2)}|${combinedText}`;
+        const key = `g_whole|${state.geminiVoice}|${emotionsArc.join(',')}|${first.rate.toFixed(2)}|${combinedText}`;
         if (audioBlobCache.has(key)) return audioBlobCache.get(key);
         if (pendingFetches.has(key)) return pendingFetches.get(key);
 
@@ -1745,14 +1737,6 @@
         el.kazakhTextInput.value = '';
         el.workTitleInput.value = '';
         syncTextImmediately(false);
-      });
-
-      el.speedModelSelect.value = state.geminiModel;
-      el.speedModelSelect.addEventListener('change', () => {
-        state.geminiModel = el.speedModelSelect.value;
-        lastGeneratedAudioUrl = null;
-        updateStageHud();
-        showToast(state.geminiModel.includes('lite') ? 'Жылдам режим қосылды' : 'Сапалы режим қосылды', 'info');
       });
 
       el.geminiQuickVoice.value = state.geminiVoice;
