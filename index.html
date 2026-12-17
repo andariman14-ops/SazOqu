@@ -278,6 +278,18 @@
           </div>
         </div>
 
+        <!-- Background Music Upload Strip -->
+        <div class="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+          <label for="bgMusicInput" class="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-amber-400/15 border border-white/10 hover:border-amber-400/30 text-xs text-slate-200 transition min-w-0 max-w-full">
+            <i data-lucide="music-2" class="w-3.5 h-3.5 text-amber-300 shrink-0"></i>
+            <span id="bgMusicLabel" class="truncate">Өз фон музыкаңды жүктеу (MP3 / WAV)</span>
+            <input id="bgMusicInput" type="file" accept="audio/*" class="hidden" />
+          </label>
+          <button id="btnClearBgMusic" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-[11px] text-rose-200 transition">
+            Өшіру
+          </button>
+        </div>
+
         <!-- Emotion Legend Strip -->
         <div class="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
           <div class="flex flex-wrap items-center gap-2">
@@ -456,6 +468,9 @@
         toggleEcoBatch: document.getElementById('toggleEcoBatch'),
         btnToggleAmbient: document.getElementById('btnToggleAmbient'),
         ambientVolumeSlider: document.getElementById('ambientVolumeSlider'),
+        bgMusicInput: document.getElementById('bgMusicInput'),
+        bgMusicLabel: document.getElementById('bgMusicLabel'),
+        btnClearBgMusic: document.getElementById('btnClearBgMusic'),
         toastContainer: document.getElementById('toastContainer')
       };
 
@@ -475,6 +490,9 @@
       const audioBlobCache = new Map();
       const pendingFetches = new Map();
       let lastGeneratedAudioUrl = null;
+      let customMusicArrayBuffer = null;
+      let customMusicBuffer = null;
+      let customMusicSource = null;
 
       const particles = Array.from({ length: 42 }, () => ({
         x: Math.random(),
@@ -748,7 +766,7 @@
           masterGain.gain.value = 0.92;
 
           ambientGain = audioCtx.createGain();
-          ambientGain.gain.value = state.ambientEnabled ? state.ambientVolume * 0.32 : 0;
+          ambientGain.gain.value = state.ambientEnabled ? state.ambientVolume * 0.65 : 0;
 
           analyser = audioCtx.createAnalyser();
           analyser.fftSize = 128;
@@ -788,7 +806,7 @@
         const decay = emo.id === 'zhiger' ? 1.5 : 2.9;
 
         noteGain.gain.setValueAtTime(0.0001, now);
-        noteGain.gain.linearRampToValueAtTime(0.24, now + attack);
+        noteGain.gain.linearRampToValueAtTime(0.45, now + attack);
         noteGain.gain.exponentialRampToValueAtTime(0.0001, now + decay);
 
         osc.connect(filter);
@@ -802,15 +820,36 @@
         sub.stop(now + decay + 0.05);
       }
 
-      function startAmbientLoop() {
+      async function startAmbientLoop() {
         stopAmbientLoop();
+        ensureAudioContext();
+        if (customMusicArrayBuffer && !customMusicBuffer) {
+          try {
+            customMusicBuffer = await audioCtx.decodeAudioData(customMusicArrayBuffer.slice(0));
+          } catch (e) {
+            customMusicBuffer = null;
+          }
+        }
+        if (customMusicBuffer && state.isPlaying) {
+          const src = audioCtx.createBufferSource();
+          src.buffer = customMusicBuffer;
+          src.loop = true;
+          src.connect(ambientGain);
+          src.start(0);
+          customMusicSource = src;
+          return;
+        }
         playAmbientNote();
         ambientInterval = setInterval(() => {
           if (state.isPlaying) playAmbientNote();
-        }, 1900);
+        }, 1750);
       }
 
       function stopAmbientLoop() {
+        if (customMusicSource) {
+          try { customMusicSource.stop(); } catch (e) {}
+          customMusicSource = null;
+        }
         if (ambientInterval) {
           clearInterval(ambientInterval);
           ambientInterval = null;
@@ -969,59 +1008,137 @@
         voiceGain.connect(offline.destination);
         voiceSrc.start(0.35);
 
-        // Soft atmospheric pad + gentle pentatonic piano/plucked accompaniment
-        const firstStanza = state.stanzas[0];
-        const emo = firstStanza ? (EMOTIONS[firstStanza.emotionId] || EMOTIONS.sagynysh) : EMOTIONS.sagynysh;
-        const ambientLevel = Math.max(0.08, Math.min(0.28, state.ambientVolume * 0.42));
-
+        // Mix user-uploaded MP3/WAV track if provided, otherwise rich built-in ambient accompaniment
+        const ambientLevel = Math.max(0.14, Math.min(0.45, state.ambientVolume * 0.65));
         const ambBus = offline.createGain();
         ambBus.gain.setValueAtTime(0.0001, 0);
-        ambBus.gain.linearRampToValueAtTime(ambientLevel, 1.5);
-        ambBus.gain.setValueAtTime(ambientLevel, Math.max(1.6, totalDuration - 2.4));
+        ambBus.gain.linearRampToValueAtTime(ambientLevel, 1.4);
+        ambBus.gain.setValueAtTime(ambientLevel, Math.max(1.5, totalDuration - 2.3));
         ambBus.gain.linearRampToValueAtTime(0.0001, totalDuration);
 
-        const lowpass = offline.createBiquadFilter();
-        lowpass.type = 'lowpass';
-        lowpass.frequency.value = 880;
-        ambBus.connect(lowpass);
-        lowpass.connect(offline.destination);
+        if (customMusicArrayBuffer) {
+          const musicBuf = await offline.decodeAudioData(customMusicArrayBuffer.slice(0));
+          const musicSrc = offline.createBufferSource();
+          musicSrc.buffer = musicBuf;
+          musicSrc.loop = true;
+          musicSrc.connect(ambBus);
+          ambBus.connect(offline.destination);
+          musicSrc.start(0);
+          musicSrc.stop(totalDuration);
+        } else {
+          const firstStanza = state.stanzas[0];
+          const emo = firstStanza ? (EMOTIONS[firstStanza.emotionId] || EMOTIONS.sagynysh) : EMOTIONS.sagynysh;
+          const lowpass = offline.createBiquadFilter();
+          lowpass.type = 'lowpass';
+          lowpass.frequency.value = 1100;
+          ambBus.connect(lowpass);
+          lowpass.connect(offline.destination);
 
-        // Warm continuous drone pad (root + fifth)
-        [emo.padRoot, emo.padRoot * 1.5].forEach((freq, i) => {
-          const osc = offline.createOscillator();
-          const g = offline.createGain();
-          osc.type = 'sine';
-          osc.frequency.value = freq;
-          g.gain.value = i === 0 ? 0.28 : 0.14;
-          osc.connect(g);
-          g.connect(ambBus);
-          osc.start(0);
-          osc.stop(totalDuration);
-        });
+          [emo.padRoot, emo.padRoot * 1.5].forEach((freq, i) => {
+            const osc = offline.createOscillator();
+            const g = offline.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            g.gain.value = i === 0 ? 0.38 : 0.2;
+            osc.connect(g);
+            g.connect(ambBus);
+            osc.start(0);
+            osc.stop(totalDuration);
+          });
 
-        // Gentle poetic pentatonic notes throughout the reading
-        const scale = emo.scale;
-        let t = 0.2;
-        let step = 0;
-        while (t < totalDuration - 1.5) {
-          const freq = scale[(step * 2 + (step % 3)) % scale.length];
-          const osc = offline.createOscillator();
-          const g = offline.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, t);
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.linearRampToValueAtTime(0.22, t + 0.35);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + 2.8);
-          osc.connect(g);
-          g.connect(ambBus);
-          osc.start(t);
-          osc.stop(t + 2.9);
-          t += 2.15;
-          step += 1;
+          const scale = emo.scale;
+          let t = 0.2;
+          let step = 0;
+          while (t < totalDuration - 1.5) {
+            const freq = scale[(step * 2 + (step % 3)) % scale.length];
+            const osc = offline.createOscillator();
+            const g = offline.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(0.35, t + 0.3);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 2.7);
+            osc.connect(g);
+            g.connect(ambBus);
+            osc.start(t);
+            osc.stop(t + 2.8);
+            t += 1.9;
+            step += 1;
+          }
         }
 
         const rendered = await offline.startRendering();
         return encodeAudioBufferToWav(rendered);
+      }
+
+      // Detect real silent pauses between stanzas in the decoded audio for tighter visual sync
+      function computeSilenceSnappedBoundaries(audioBuffer, slice, startIdx, realDur) {
+        const weights = slice.map((st) => Math.max(10, st.text.length));
+        const totalWeight = weights.reduce((a, b) => a + b, 0);
+        const expectedBreaks = [];
+        let acc = 0;
+        for (let i = 0; i < slice.length - 1; i++) {
+          acc += (weights[i] / totalWeight) * realDur;
+          expectedBreaks.push(acc);
+        }
+
+        const data = audioBuffer.getChannelData(0);
+        const sr = audioBuffer.sampleRate;
+        const winSamples = Math.max(1, Math.floor(sr * 0.03)); // 30ms frames
+        const pauses = [];
+        let silentStart = -1;
+        for (let pos = 0; pos < data.length; pos += winSamples) {
+          let sumSq = 0;
+          const end = Math.min(data.length, pos + winSamples);
+          for (let j = pos; j < end; j++) sumSq += data[j] * data[j];
+          const rms = Math.sqrt(sumSq / Math.max(1, end - pos));
+          const sec = pos / sr;
+          if (rms < 0.012) {
+            if (silentStart < 0) silentStart = sec;
+          } else {
+            if (silentStart >= 0) {
+              const dur = sec - silentStart;
+              if (dur >= 0.38) {
+                pauses.push({ mid: silentStart + dur * 0.55, dur });
+              }
+              silentStart = -1;
+            }
+          }
+        }
+
+        const snappedBreaks = [];
+        let prevTime = 0;
+        const maxWindow = Math.max(1.8, (realDur / Math.max(1, slice.length)) * 0.45);
+        for (let i = 0; i < expectedBreaks.length; i++) {
+          const target = expectedBreaks[i];
+          let bestPause = null;
+          let bestScore = Infinity;
+          for (let p = 0; p < pauses.length; p++) {
+            const pm = pauses[p].mid;
+            if (pm <= prevTime + 0.8 || pm >= realDur - 0.8) continue;
+            const dist = Math.abs(pm - target);
+            if (dist <= maxWindow) {
+              const score = dist - Math.min(0.6, pauses[p].dur * 0.5);
+              if (score < bestScore) {
+                bestScore = score;
+                bestPause = pm;
+              }
+            }
+          }
+          const chosen = bestPause !== null ? bestPause : Math.max(prevTime + 0.5, target);
+          snappedBreaks.push(chosen);
+          prevTime = chosen;
+        }
+
+        const boundaries = [];
+        let segStart = 0;
+        for (let i = 0; i < slice.length; i++) {
+          const segEnd = i < snappedBreaks.length ? snappedBreaks[i] : realDur;
+          slice[i].duration = Math.max(0.5, segEnd - segStart);
+          boundaries.push({ idx: startIdx + i, start: segStart, end: segEnd });
+          segStart = segEnd;
+        }
+        return boundaries;
       }
 
       async function playStanzaAt(index, runId) {
@@ -1072,16 +1189,7 @@
 
           if (useWholePoem) {
             const slice = state.stanzas.slice(index);
-            const weights = slice.map((st) => Math.max(10, st.text.length));
-            const totalWeight = weights.reduce((a, b) => a + b, 0);
-            const boundaries = [];
-            let acc = 0;
-            for (let i = 0; i < slice.length; i++) {
-              const dur = (weights[i] / totalWeight) * realDur;
-              slice[i].duration = dur;
-              boundaries.push({ idx: index + i, start: acc, end: acc + dur });
-              acc += dur;
-            }
+            const boundaries = computeSilenceSnappedBoundaries(audioBuffer, slice, index, realDur);
             updateTimeDisplay();
 
             playbackTimer = setInterval(() => {
@@ -1661,15 +1769,41 @@
       el.btnToggleAmbient.addEventListener('click', () => {
         state.ambientEnabled = !state.ambientEnabled;
         if (ambientGain && audioCtx) {
-          ambientGain.gain.setTargetAtTime(state.ambientEnabled ? state.ambientVolume * 0.32 : 0, audioCtx.currentTime, 0.1);
+          ambientGain.gain.setTargetAtTime(state.ambientEnabled ? state.ambientVolume * 0.65 : 0, audioCtx.currentTime, 0.1);
         }
         el.btnToggleAmbient.classList.toggle('opacity-40', !state.ambientEnabled);
       });
       el.ambientVolumeSlider.addEventListener('input', () => {
         state.ambientVolume = Number(el.ambientVolumeSlider.value) / 100;
         if (ambientGain && audioCtx && state.ambientEnabled) {
-          ambientGain.gain.setTargetAtTime(state.ambientVolume * 0.32, audioCtx.currentTime, 0.08);
+          ambientGain.gain.setTargetAtTime(state.ambientVolume * 0.65, audioCtx.currentTime, 0.08);
         }
+      });
+
+      el.bgMusicInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          customMusicArrayBuffer = await file.arrayBuffer();
+          customMusicBuffer = null;
+          el.bgMusicLabel.textContent = `Фон: ${file.name}`;
+          el.btnClearBgMusic.classList.remove('hidden');
+          showToast('Фондық музыка қосылды', 'info');
+          if (state.isPlaying) startAmbientLoop();
+        } catch (err) {
+          showToast('Музыканы оқу мүмкін болмады', 'error');
+        }
+        e.target.value = '';
+      });
+
+      el.btnClearBgMusic.addEventListener('click', () => {
+        customMusicArrayBuffer = null;
+        customMusicBuffer = null;
+        stopAmbientLoop();
+        el.bgMusicLabel.textContent = 'Өз фон музыкаңды жүктеу (MP3 / WAV)';
+        el.btnClearBgMusic.classList.add('hidden');
+        showToast('Фондық музыка өшірілді', 'info');
+        if (state.isPlaying) startAmbientLoop();
       });
 
       el.btnDownloadAudio.addEventListener('click', handleDownloadAudio);

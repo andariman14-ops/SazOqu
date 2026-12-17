@@ -58,9 +58,11 @@ EMOTION_STYLES = {
 
 ARTICULATION_RULES = (
     "Pronounce all Kazakh letters (ә, і, ң, ғ, ү, ұ, қ, ө, һ) naturally and distinctly. "
+    "Pay special phonetic care to clearly separate Kazakh 'ш' (/ʃ/, sh) from 'с' (/s/, s): "
+    "never turn 'ш' into 'с' in words like шаршап, шын, көше, құшақ, ұшқан, шаңырақ, жасқанбай. "
     "Never rush or slur emotional words. Follow punctuation carefully: brief breath at line breaks, "
-    "longer emotional pause at ellipses (...) and between stanzas, natural rising inflection on questions (?), "
-    "and heartfelt emphasis on climactic lines."
+    "clear 0.8-second pause between stanzas, longer emotional pause at ellipses (...), "
+    "natural rising inflection on questions (?), and heartfelt emphasis on climactic lines."
 )
 
 
