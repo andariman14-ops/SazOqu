@@ -804,49 +804,11 @@
         }
       }
 
-      function playAmbientNote() {
-        if (!audioCtx || !state.isPlaying || !state.ambientEnabled || state.ambientVolume <= 0.01) return;
-        const stanza = state.stanzas[state.activeIndex];
-        const emo = stanza ? EMOTIONS[stanza.emotionId] : EMOTIONS.sagynysh;
-        const scale = emo.scale;
-        const freq = scale[Math.floor(Math.random() * scale.length)];
-        const now = audioCtx.currentTime;
-
-        const osc = audioCtx.createOscillator();
-        const sub = audioCtx.createOscillator();
-        const noteGain = audioCtx.createGain();
-        const filter = audioCtx.createBiquadFilter();
-
-        osc.type = emo.id === 'zhiger' ? 'triangle' : 'sine';
-        sub.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now);
-        sub.frequency.setValueAtTime(freq * 0.5, now);
-
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(emo.id === 'sybyr' ? 560 : 1050, now);
-
-        const attack = emo.id === 'zhiger' ? 0.04 : 0.35;
-        const decay = emo.id === 'zhiger' ? 1.5 : 2.9;
-
-        noteGain.gain.setValueAtTime(0.0001, now);
-        noteGain.gain.linearRampToValueAtTime(0.45, now + attack);
-        noteGain.gain.exponentialRampToValueAtTime(0.0001, now + decay);
-
-        osc.connect(filter);
-        sub.connect(filter);
-        filter.connect(noteGain);
-        noteGain.connect(ambientGain);
-
-        osc.start(now);
-        sub.start(now);
-        osc.stop(now + decay + 0.05);
-        sub.stop(now + decay + 0.05);
-      }
-
       async function startAmbientLoop() {
         stopAmbientLoop();
+        if (!customMusicArrayBuffer) return;
         ensureAudioContext();
-        if (customMusicArrayBuffer && !customMusicBuffer) {
+        if (!customMusicBuffer) {
           try {
             customMusicBuffer = await audioCtx.decodeAudioData(customMusicArrayBuffer.slice(0));
           } catch (e) {
@@ -860,12 +822,7 @@
           src.connect(ambientGain);
           src.start(0);
           customMusicSource = src;
-          return;
         }
-        playAmbientNote();
-        ambientInterval = setInterval(() => {
-          if (state.isPlaying) playAmbientNote();
-        }, 1750);
       }
 
       function stopAmbientLoop() {
@@ -1040,7 +997,7 @@
         voiceSrc.start(0.35);
 
         // Mix user-uploaded MP3/WAV track if provided, otherwise rich built-in ambient accompaniment
-        const ambientLevel = Math.max(0.14, Math.min(0.45, state.ambientVolume * 0.65));
+        const ambientLevel = Math.min(0.45, state.ambientVolume * 0.65);
         const ambBus = offline.createGain();
         ambBus.gain.setValueAtTime(0.0001, 0);
         ambBus.gain.linearRampToValueAtTime(ambientLevel, 1.4);
@@ -1609,7 +1566,8 @@
           let finalUrl = voiceUrl;
           let shouldRevoke = false;
 
-          if (state.mixAmbientOnDownload) {
+          const shouldMixBg = Boolean(customMusicArrayBuffer) && state.mixAmbientOnDownload && state.ambientEnabled && state.ambientVolume > 0.01;
+          if (shouldMixBg) {
             showToast('Фондық әуен қосылуда...', 'info');
             const mixedBlob = await mixVoiceWithAmbientWav(voiceUrl);
             finalUrl = URL.createObjectURL(mixedBlob);
@@ -1632,7 +1590,7 @@
           a.remove();
           if (shouldRevoke) setTimeout(() => URL.revokeObjectURL(finalUrl), 3000);
           showToast(
-            state.mixAmbientOnDownload ? 'Аудио фондық әуенмен жүктелді' : 'Таза дауыс (WAV) жүктелді',
+            shouldMixBg ? 'Аудио фондық әуенмен жүктелді' : 'Таза дауыс (WAV) жүктелді',
             'info'
           );
         } catch (err) {
