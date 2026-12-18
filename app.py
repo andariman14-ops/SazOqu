@@ -15,12 +15,12 @@ app = FastAPI(title="SazOqu Kazakh Poetic TTS")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 EMOTION_STYLES = {
-    "sagynysh": "Read in pure native Kazakh with no foreign accent, slowly, softly, and with deep poetic longing and melancholy.",
-    "zhiger": "Read in pure native Kazakh with no foreign accent, with strong, passionate, inspiring orator energy and clear emphasis.",
-    "naziktik": "Read in pure native Kazakh with no foreign accent, warmly, gently, and tenderly like lyrical love poetry.",
-    "sybyr": "Read in pure native Kazakh with no foreign accent, in a quiet, intimate, hushed whisper with calm poetic pauses.",
-    "teren_oi": "Read in pure native Kazakh with no foreign accent, calmly, deeply, and thoughtfully with philosophical weight.",
-    "quanysh": "Read in pure native Kazakh with no foreign accent, brightly, warmly, and joyfully with uplifting rhythm.",
+    "sagynysh": "Natural native Kazakh poetic recitation, calm, unhurried, and heartfelt with deep longing and clear articulation.",
+    "zhiger": "Natural native Kazakh poetic recitation, strong, confident, and inspiring with clear articulation.",
+    "naziktik": "Natural native Kazakh poetic recitation, warm, gentle, and tender with clear articulation.",
+    "sybyr": "Natural native Kazakh poetic recitation, quiet, soft, and intimate in a low calm voice with clear articulation.",
+    "teren_oi": "Natural native Kazakh poetic recitation, calm, deep, and thoughtful with clear articulation.",
+    "quanysh": "Natural native Kazakh poetic recitation, warm, bright, and uplifting with clear articulation.",
 }
 
 ALLOWED_VOICES = {"Charon", "Puck", "Sulafat", "Kore"}
