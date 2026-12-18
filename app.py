@@ -192,6 +192,7 @@ def call_gemini_tts(api_key: str, text: str, style: str, voice: str):
         ],
         "generationConfig": {
             "responseModalities": ["AUDIO"],
+            "maxOutputTokens": 16384,
             "speechConfig": {
                 "voiceConfig": {
                     "prebuiltVoiceConfig": {"voiceName": voice}

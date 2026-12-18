@@ -502,7 +502,8 @@
       let textSyncTimer = null;
       const audioBlobCache = new Map();
       const pendingFetches = new Map();
-      let lastGeneratedAudioUrl = null;
+      let lastGeneratedAudioUrl = null; lastWholePoemAudioUrl = null;
+      let lastWholePoemAudioUrl = null;
       let customMusicArrayBuffer = null;
       let customMusicBuffer = null;
       let customMusicSource = null;
@@ -622,7 +623,7 @@
 
         if (state.isPlaying) pausePlayback();
         state.rawText = currentInput;
-        lastGeneratedAudioUrl = null;
+        lastGeneratedAudioUrl = null; lastWholePoemAudioUrl = null;
         state.stanzas = analyzeTextToStanzas(state.rawText);
         state.activeIndex = 0;
         state.stanzaProgress = 0;
@@ -726,7 +727,7 @@
           stanza.rate = emo.defaultRate;
           stanza.pause = emo.defaultPause;
           stanza.duration = estimateDuration(stanza.text, stanza.rate);
-          lastGeneratedAudioUrl = null;
+          lastGeneratedAudioUrl = null; lastWholePoemAudioUrl = null;
           state.activeIndex = idx;
           renderStanzaList();
           updateStageHud();
@@ -742,7 +743,7 @@
         if (target.dataset.action === 'rate') {
           stanza.rate = parseFloat(target.value);
           stanza.duration = estimateDuration(stanza.text, stanza.rate);
-          lastGeneratedAudioUrl = null;
+          lastGeneratedAudioUrl = null; lastWholePoemAudioUrl = null;
           target.previousElementSibling.lastElementChild.textContent = `${stanza.rate.toFixed(2)}x`;
           updateTimeDisplay();
         } else if (target.dataset.action === 'pause') {
@@ -1155,6 +1156,7 @@
 
           if (runId !== playbackRunId || !state.isPlaying) return;
           lastGeneratedAudioUrl = audioUrl;
+          if (useWholePoem && index === 0) lastWholePoemAudioUrl = audioUrl;
           updatePlayButtonUi();
 
           if (!useWholePoem && state.stanzas[index + 1]) {
@@ -1548,6 +1550,74 @@
         }
       }
 
+      async function stitchBlobUrlsToWavUrl(urls) {
+        ensureAudioContext();
+        const buffers = [];
+        for (let i = 0; i < urls.length; i++) {
+          const r = await fetch(urls[i]);
+          const ab = await r.arrayBuffer();
+          buffers.push(await audioCtx.decodeAudioData(ab));
+        }
+        const sr = buffers[0].sampleRate;
+        const gapSamples = Math.floor(sr * 0.75);
+        const totalLen =
+          buffers.reduce((sum, b) => sum + b.length, 0) +
+          gapSamples * Math.max(0, buffers.length - 1);
+        const merged = audioCtx.createBuffer(1, totalLen, sr);
+        const out = merged.getChannelData(0);
+        let offset = 0;
+        for (let i = 0; i < buffers.length; i++) {
+          out.set(buffers[i].getChannelData(0), offset);
+          offset += buffers[i].length + gapSamples;
+        }
+        return URL.createObjectURL(encodeAudioBufferToWav(merged));
+      }
+
+      async function buildCompletePoemVoiceUrl() {
+        if (lastWholePoemAudioUrl) return lastWholePoemAudioUrl;
+
+        const fullLen = state.stanzas.reduce((sum, st) => sum + st.text.length, 0);
+        if (fullLen <= 2400 || state.stanzas.length === 1) {
+          const url = await fetchWholePoemAudio(0);
+          lastWholePoemAudioUrl = url;
+          return url;
+        }
+
+        // For very long poems/texts (>2400 chars), split at stanza boundaries so Gemini never truncates the ending
+        const chunks = [];
+        let cur = [];
+        let curLen = 0;
+        for (let i = 0; i < state.stanzas.length; i++) {
+          const st = state.stanzas[i];
+          if (cur.length && curLen + st.text.length > 2200) {
+            chunks.push(cur);
+            cur = [];
+            curLen = 0;
+          }
+          cur.push(st);
+          curLen += st.text.length;
+        }
+        if (cur.length) chunks.push(cur);
+
+        const chunkUrls = [];
+        const titleTrim = (el.workTitleInput.value || '').trim();
+        for (let c = 0; c < chunks.length; c++) {
+          showToast(`Аудио дайындалуда (${c + 1} / ${chunks.length})...`, 'info');
+          const partStanzas = chunks[c];
+          const first = partStanzas[0];
+          let txt = partStanzas.map((st) => st.text).join('\n\n');
+          if (c === 0 && titleTrim && !txt.toLowerCase().startsWith(titleTrim.toLowerCase())) {
+            txt = titleTrim + '...\n\n' + txt;
+          }
+          const url = await callServerGeminiTts(txt, first.emotionId, first.rate, partStanzas.length > 1, []);
+          chunkUrls.push(url);
+        }
+
+        const mergedUrl = await stitchBlobUrlsToWavUrl(chunkUrls);
+        lastWholePoemAudioUrl = mergedUrl;
+        return mergedUrl;
+      }
+
       async function handleDownloadAudio() {
         syncTextImmediately(false);
         if (!state.stanzas.length) {
@@ -1556,12 +1626,10 @@
         }
 
         try {
-          let voiceUrl = lastGeneratedAudioUrl;
-          if (!voiceUrl) {
-            showToast('Аудио дайындалуда...', 'info');
-            voiceUrl = await fetchWholePoemAudio(0);
-            lastGeneratedAudioUrl = voiceUrl;
+          if (!lastWholePoemAudioUrl) {
+            showToast('Толық аудио дайындалуда...', 'info');
           }
+          const voiceUrl = await buildCompletePoemVoiceUrl();
 
           let finalUrl = voiceUrl;
           let shouldRevoke = false;
@@ -1694,7 +1762,7 @@
       el.geminiQuickVoice.value = state.geminiVoice;
       el.geminiQuickVoice.addEventListener('change', () => {
         state.geminiVoice = el.geminiQuickVoice.value;
-        lastGeneratedAudioUrl = null;
+        lastGeneratedAudioUrl = null; lastWholePoemAudioUrl = null;
         try { localStorage.setItem('sazoqu_gemini_voice', state.geminiVoice); } catch (e) {}
         updateStageHud();
         showToast(`${state.geminiVoice} дауысы таңдалды`, 'info');
