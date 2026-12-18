@@ -23,7 +23,7 @@ EMOTION_STYLES = {
     "quanysh": "Read in pure native Kazakh with no foreign accent, brightly, warmly, and joyfully with uplifting rhythm.",
 }
 
-ALLOWED_VOICES = {"Charon", "Fenrir", "Puck", "Sulafat", "Kore", "Aoede"}
+ALLOWED_VOICES = {"Charon", "Puck", "Sulafat", "Kore"}
 
 KZ_MONTHS = {
     1: "қаңтар", 2: "ақпан", 3: "наурыз", 4: "сәуір", 5: "мамыр", 6: "маусым",
@@ -262,8 +262,7 @@ async def synthesize_gemini(req: TtsRequest):
         if req.multi_stanza
         else ""
     )
-    sh_hint = " Pronounce Kazakh letters distinctly, especially keeping 'ш' (sh) clearly separate from 'с' (s)."
-    full_style = base_style + stanza_hint + pace_hint + sh_hint
+    full_style = base_style + stanza_hint + pace_hint
 
     last_status = 500
     last_detail = "Аудио қатесі"
